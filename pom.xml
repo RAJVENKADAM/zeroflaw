@@ -158,7 +158,7 @@
         </plugins>
     </build>
 
-    <profiles>
+        <profiles>
         <profile>
             <id>native</id>
             <build>
@@ -168,17 +168,15 @@
                         <artifactId>native-maven-plugin</artifactId>
                         <version>0.10.6</version>
                         <extensions>true</extensions>
-                        <configuration>
+                                                <configuration>
                             <mainClass>com.amux.zeroflaw.cli.ZeroFlawCli</mainClass>
                             <imageName>zeroflaw</imageName>
                             <useArgFile>true</useArgFile>
-                            <resources>
-                                <resourceIncludedPatterns>
-                                    <pattern>lib/.*\.dll\$</pattern>
-                                    <pattern>lib/.*\.so\$</pattern>
-                                    <pattern>lib/.*\.dylib\$</pattern>
-                                </resourceIncludedPatterns>
-                            </resources>
+                            <resourceIncludedPatterns>
+                                <pattern>lib/.*\.dll$</pattern>
+                                <pattern>lib/.*\.so$</pattern>
+                                <pattern>lib/.*\.dylib$</pattern>
+                            </resourceIncludedPatterns>
                             <buildArgs>
                                 <buildArg>--no-fallback</buildArg>
                                 <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
@@ -188,10 +186,12 @@
                                 <buildArg>-Ob</buildArg>
                             </buildArgs>
                         </configuration>
+
                         <executions>
                             <execution>
                                 <id>build-native-cli</id>
                                 <goals>
+                                    <goal>generateResourceConfig</goal>
                                     <goal>compile-no-fork</goal>
                                 </goals>
                             </execution>
