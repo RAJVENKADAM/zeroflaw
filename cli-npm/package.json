@@ -1,6 +1,6 @@
 {
   "name": "zeroflaw",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Local-first SQL injection scanner CLI",
   "license": "MIT",
   "repository": {
