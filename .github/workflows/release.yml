@@ -50,33 +50,51 @@ jobs:
           CP="target/classes${SEP}$(cat target/cp.txt)"
           mkdir -p target/agent-fixtures
           printf '%s\n' \
-            'String sql = "SELECT * FROM users WHERE id = " + userId;' \
-            'statement.executeQuery(sql);' > target/agent-fixtures/Sample.java
+            'class SqlInjectionExample {' \
+            '  void query(java.sql.Statement statement, String userId) throws Exception {' \
+            '    String sql = "SELECT * FROM users WHERE id = " + userId;' \
+            '    statement.executeQuery(sql);' \
+            '  }' \
+            '}' > target/agent-fixtures/Sample.java
           printf '%s\n' \
             'const userId = req.params.id;' \
-            'const sql = "SELECT * FROM users WHERE id = " + userId;' \
-            'db.query(sql);' > target/agent-fixtures/sample.js
+            'const query = "SELECT * FROM users WHERE id = " + userId;' \
+            'db.query(query);' > target/agent-fixtures/sample.js
           printf '%s\n' \
             'const userId: string = req.params.id;' \
-            'const sql: string = "SELECT * FROM users WHERE id = " + userId;' \
-            'db.query(sql);' > target/agent-fixtures/sample.ts
+            'const query: string = "SELECT * FROM users WHERE id = " + userId;' \
+            'db.query(query);' > target/agent-fixtures/sample.ts
           printf '%s\n' \
             'query = "SELECT * FROM users WHERE id = " + user_id' \
             'cursor.execute(query)' > target/agent-fixtures/sample.py
           printf '%s\n' \
+            '$userId = $_GET["id"];' \
             '$query = "SELECT * FROM users WHERE id = " . $userId;' \
             '$pdo->query($query);' > target/agent-fixtures/sample.php
           printf '%s\n' \
-            'query := "SELECT * FROM users WHERE id = " + userID' \
-            'db.Query(query)' > target/agent-fixtures/sample.go
+            'package sample' \
+            'type DB interface { Query(string) }' \
+            'func scan(db DB, userID string) {' \
+            '  query := "SELECT * FROM users WHERE id = " + userID' \
+            '  db.Query(query)' \
+            '}' > target/agent-fixtures/sample.go
           printf '%s\n' \
-            'var query = "SELECT * FROM users WHERE id = " + userId;' \
-            'command.ExecuteReader(query);' > target/agent-fixtures/Sample.cs
-          java -agentlib:native-image-agent=config-merge-dir=src/main/resources/META-INF/native-image/com.amux/zeroflaw \
-            -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli scan target/agent-fixtures || true
-          java -agentlib:native-image-agent=config-merge-dir=src/main/resources/META-INF/native-image/com.amux/zeroflaw \
+            'string userId = Request.Query["id"];' \
+            'string query = "SELECT * FROM users WHERE id = " + userId;' \
+            'command.CommandText = query;' \
+            'command.ExecuteReader();' > target/agent-fixtures/Sample.cs
+          set +e
+          java -agentlib:native-image-agent=config-merge-dir=src/main/resources/META-INF/native-image \
+            -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli scan target/agent-fixtures
+          scan_status=$?
+          set -e
+          if [[ "$scan_status" -gt 1 ]]; then
+            echo "Tracing scan failed with exit code $scan_status"
+            exit "$scan_status"
+          fi
+          java -agentlib:native-image-agent=config-merge-dir=src/main/resources/META-INF/native-image \
             -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli report --project target/agent-fixtures \
-            --format pdf --out target/agent-report.pdf || true
+            --format pdf --out target/agent-report.pdf
       - name: Compile native CLI
         run: mvn -Pnative -DskipTests native:compile
       - name: Smoke test native CLI (Linux/macOS)
