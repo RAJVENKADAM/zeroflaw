@@ -1,67 +1,230 @@
 [
   {
+    "name": "org.treesitter.TSParser",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSLanguage",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSTree",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSNode",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSPoint",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSRange",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSInputEdit",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSTreeCursor",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSQuery",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSQueryCursor",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSQueryMatch",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSQueryCapture",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSLookaheadIterator",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSInput",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSLogger",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.utils.NativeUtils",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterJava",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterPython",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterJavascript",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterTypescript",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterCSharp",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterGo",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterPhp",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
     "name": "com.amux.zeroflaw.cli.ZeroFlawCli",
     "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "com.amux.zeroflaw.cli.ZeroFlawCli$Connect",
     "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "com.amux.zeroflaw.cli.ZeroFlawCli$Scan",
     "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "com.amux.zeroflaw.cli.ZeroFlawCli$Report",
     "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "com.amux.zeroflaw.cli.ZeroFlawCli$Config",
     "allDeclaredConstructors": true,
-    "allPublicMethods": true,
-    "allPublicFields": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "com.amux.zeroflaw.cli.ZeroFlawCli$ScanResult",
     "allDeclaredConstructors": true,
-    "allPublicMethods": true,
-    "allPublicFields": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "com.amux.zeroflaw.cli.ZeroFlawCli$CliFinding",
     "allDeclaredConstructors": true,
-    "allPublicMethods": true,
-    "allPublicFields": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.api.CliScanController$FindingPayload",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.api.CliScanController$CliScanRequest",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.api.CliScanController$ScanAccepted",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.model.CliFindingMetadata",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "com.amux.zeroflaw.model.FindingDetail",
     "allDeclaredConstructors": true,
-    "allPublicMethods": true,
-    "allPublicFields": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "com.amux.zeroflaw.model.ScanRecord",
     "allDeclaredConstructors": true,
-    "allPublicMethods": true,
-    "allPublicFields": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "com.amux.zeroflaw.model.VulnerabilityReport",
     "allDeclaredConstructors": true,
-    "allPublicMethods": true,
-    "allPublicFields": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "picocli.CommandLine",
     "allDeclaredConstructors": true,
-    "allDeclaredMethods": true
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   }
 ]

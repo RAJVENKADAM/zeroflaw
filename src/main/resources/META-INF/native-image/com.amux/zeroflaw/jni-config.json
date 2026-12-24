@@ -1,38 +1,163 @@
 [
   {
     "name": "org.treesitter.TSParser",
-    "allDeclaredMethods": true
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "org.treesitter.TSLanguage",
-    "allDeclaredMethods": true
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSTree",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSNode",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSPoint",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSRange",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSInputEdit",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSTreeCursor",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSQuery",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSQueryCursor",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSQueryMatch",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSQueryCapture",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSLookaheadIterator",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSInput",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TSLogger",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.utils.NativeUtils",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "org.treesitter.TreeSitterJava",
-    "allDeclaredMethods": true
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "org.treesitter.TreeSitterPython",
-    "allDeclaredMethods": true
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "org.treesitter.TreeSitterJavascript",
-    "allDeclaredMethods": true
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "org.treesitter.TreeSitterTypescript",
-    "allDeclaredMethods": true
-  },
-  {
-    "name": "org.treesitter.TreeSitterPhp",
-    "allDeclaredMethods": true
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "org.treesitter.TreeSitterCSharp",
-    "allDeclaredMethods": true
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   },
   {
     "name": "org.treesitter.TreeSitterGo",
-    "allDeclaredMethods": true
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterPhp",
+    "jniAccessible": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
   }
 ]

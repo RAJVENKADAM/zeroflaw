@@ -37,7 +37,46 @@ jobs:
           java-version: "21"
           github-token: ${{ secrets.GITHUB_TOKEN }}
           components: native-image
-          cache: maven
+          cache: 'maven'
+      - name: Collect platform JNI/reflection metadata
+        shell: bash
+        run: |
+          mvn -q -DskipTests test-compile dependency:build-classpath -Dmdep.outputFile=target/cp.txt
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            SEP=";"
+          else
+            SEP=":"
+          fi
+          CP="target/classes${SEP}$(cat target/cp.txt)"
+          mkdir -p target/agent-fixtures
+          printf '%s\n' \
+            'String sql = "SELECT * FROM users WHERE id = " + userId;' \
+            'statement.executeQuery(sql);' > target/agent-fixtures/Sample.java
+          printf '%s\n' \
+            'const userId = req.params.id;' \
+            'const sql = "SELECT * FROM users WHERE id = " + userId;' \
+            'db.query(sql);' > target/agent-fixtures/sample.js
+          printf '%s\n' \
+            'const userId: string = req.params.id;' \
+            'const sql: string = "SELECT * FROM users WHERE id = " + userId;' \
+            'db.query(sql);' > target/agent-fixtures/sample.ts
+          printf '%s\n' \
+            'query = "SELECT * FROM users WHERE id = " + user_id' \
+            'cursor.execute(query)' > target/agent-fixtures/sample.py
+          printf '%s\n' \
+            '$query = "SELECT * FROM users WHERE id = " . $userId;' \
+            '$pdo->query($query);' > target/agent-fixtures/sample.php
+          printf '%s\n' \
+            'query := "SELECT * FROM users WHERE id = " + userID' \
+            'db.Query(query)' > target/agent-fixtures/sample.go
+          printf '%s\n' \
+            'var query = "SELECT * FROM users WHERE id = " + userId;' \
+            'command.ExecuteReader(query);' > target/agent-fixtures/Sample.cs
+          java -agentlib:native-image-agent=config-merge-dir=src/main/resources/META-INF/native-image/com.amux/zeroflaw \
+            -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli scan target/agent-fixtures || true
+          java -agentlib:native-image-agent=config-merge-dir=src/main/resources/META-INF/native-image/com.amux/zeroflaw \
+            -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli report --project target/agent-fixtures \
+            --format pdf --out target/agent-report.pdf || true
       - name: Compile native CLI
         run: mvn -Pnative -DskipTests native:compile
       - name: Smoke test native CLI (Linux/macOS)
@@ -56,6 +95,8 @@ jobs:
             echo "Expected vulnerable scan exit code 1, got $status"
             exit 1
           fi
+          ./target/zeroflaw report --format pdf --out target/native-smoke-report.pdf
+          test -s target/native-smoke-report.pdf
       - name: Smoke test native CLI (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -68,6 +109,13 @@ jobs:
           & .\target\zeroflaw.exe scan --file sample.js
           if ($LASTEXITCODE -ne 1) {
             throw "Expected vulnerable scan exit code 1, got $LASTEXITCODE"
+          }
+          & .\target\zeroflaw.exe report --format pdf --out target\native-smoke-report.pdf
+          if ($LASTEXITCODE -ne 0) {
+            throw "Native PDF report export failed with exit code $LASTEXITCODE"
+          }
+          if (-not (Test-Path 'target\native-smoke-report.pdf')) {
+            throw 'Native PDF report was not created'
           }
       - name: Stage release binary (Linux/macOS)
         if: runner.os != 'Windows'
