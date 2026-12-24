@@ -1,0 +1,15 @@
+{
+  "resources": {
+    "includes": [
+      {
+        "pattern": "lib/.*tree-sitter.*\\.(dll|so|dylib)$"
+      },
+      {
+        "pattern": "META-INF/native-image/.*"
+      },
+      {
+        "pattern": "picocli\\.properties"
+      }
+    ]
+  }
+}

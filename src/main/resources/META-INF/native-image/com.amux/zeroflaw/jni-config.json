@@ -1,0 +1,38 @@
+[
+  {
+    "name": "org.treesitter.TSParser",
+    "allDeclaredMethods": true
+  },
+  {
+    "name": "org.treesitter.TSLanguage",
+    "allDeclaredMethods": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterJava",
+    "allDeclaredMethods": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterPython",
+    "allDeclaredMethods": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterJavascript",
+    "allDeclaredMethods": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterTypescript",
+    "allDeclaredMethods": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterPhp",
+    "allDeclaredMethods": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterCSharp",
+    "allDeclaredMethods": true
+  },
+  {
+    "name": "org.treesitter.TreeSitterGo",
+    "allDeclaredMethods": true
+  }
+]

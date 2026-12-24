@@ -1,0 +1,103 @@
+name: Native CLI release
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.asset }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            asset: zeroflaw-linux-x64
+            executable: target/zeroflaw
+          - runner: macos-latest
+            asset: zeroflaw-macos-arm64
+            executable: target/zeroflaw
+          - runner: windows-latest
+            asset: zeroflaw-windows-x64.exe
+            executable: target/zeroflaw.exe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          distribution: graalvm
+          java-version: "21"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          components: native-image
+      - name: Compile native CLI
+        run: mvn -Pnative -DskipTests native:compile
+      - name: Smoke test native CLI (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          printf '%s\n' \
+            'const userId = req.params.id;' \
+            'const sql = "SELECT * FROM users WHERE id = " + userId;' \
+            'db.query(sql);' > sample.js
+          set +e
+          ./target/zeroflaw scan --file sample.js
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "Expected vulnerable scan exit code 1, got $status"
+            exit 1
+          fi
+      - name: Smoke test native CLI (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          @(
+            'const userId = req.params.id;',
+            'const sql = "SELECT * FROM users WHERE id = " + userId;',
+            'db.query(sql);'
+          ) | Set-Content -Path sample.js
+          & .\target\zeroflaw.exe scan --file sample.js
+          if ($LASTEXITCODE -ne 1) {
+            throw "Expected vulnerable scan exit code 1, got $LASTEXITCODE"
+          }
+      - name: Stage release binary (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          cp "${{ matrix.executable }}" "release-assets/${{ matrix.asset }}"
+      - name: Stage release binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release-assets | Out-Null
+          Copy-Item "${{ matrix.executable }}" "release-assets/${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: release-assets/${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: zeroflaw-*
+          path: release-assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
