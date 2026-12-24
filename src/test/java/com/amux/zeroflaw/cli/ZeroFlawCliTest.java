@@ -94,16 +94,59 @@ class ZeroFlawCliTest {
             if (format.equals("html")) assertThat(Files.readString(output)).contains("<html");
             if (format.equals("pdf")) {
                 byte[] bytes = Files.readAllBytes(output);
-                assertThat(bytes).startsWith("%PDF".getBytes());
+                assertThat(bytes).startsWith(
+                        "%PDF-1.4".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
                 PdfReader reader = new PdfReader(bytes);
                 try {
                     String text = new PdfTextExtractor(reader).getTextFromPage(1);
-                    assertThat(text).contains("acme/sample", "main", "SECURITY SCORE",
-                            "85/100 (B)", "HIGH", "12");
+                    assertThat(text).contains("ZeroFlaw Security Audit Report",
+                            "REPOSITORY NAME", "acme/sample", "BRANCH", "main",
+                            "SCAN TIMESTAMP", "FILES SCANNED", "SECURITY SCORE & GRADE",
+                            "85/100 (B)", "HIGH", "MEDIUM", "LOW", "TOTAL",
+                            "src/user.js", "Line Number: 12", "SQLI-001", "Sink: query",
+                            "Vulnerable Snippet", "db.query(sql);",
+                            "Parameterized Query Remediation", "await db.query");
                 } finally {
                     reader.close();
                 }
             }
+        }
+    }
+
+    @Test
+    void pdfReportPaginatesLongFindingDetails() throws Exception {
+        Path project = Files.createDirectory(temporary.resolve("long-report-project"));
+        String repeatedSnippet = "db.query(\"SELECT * FROM users WHERE id = userId\");\n".repeat(12);
+        java.util.List<ZeroFlawCli.CliFinding> findings = new java.util.ArrayList<>();
+        for (int index = 0; index < 6; index++) {
+            findings.add(new ZeroFlawCli.CliFinding("src/LongFinding-" + index + ".java",
+                    index + 1, 1, "JAVA", "HIGH", "SQLI-001", "executeQuery",
+                    repeatedSnippet, repeatedSnippet,
+                    ZeroFlawCli.fixFor(com.amux.zeroflaw.security.SupportedLanguage.JAVA),
+                    "Use a parameterized query."));
+        }
+        ZeroFlawCli.saveScan(project, new ZeroFlawCli.ScanResult("long-scan",
+                "acme/long-report", "main", java.time.Instant.now(), 6, findings));
+        Path output = project.resolve("multi-page.pdf");
+
+        int exitCode = new CommandLine(new ZeroFlawCli()).execute(
+                "report", "--project", project.toString(),
+                "--format", "pdf", "--out", output.toString());
+
+        assertThat(exitCode).isZero();
+        byte[] bytes = Files.readAllBytes(output);
+        assertThat(bytes).startsWith("%PDF-1.4".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        PdfReader reader = new PdfReader(bytes);
+        try {
+            assertThat(reader.getNumberOfPages()).isGreaterThan(1);
+            StringBuilder text = new StringBuilder();
+            for (int page = 1; page <= reader.getNumberOfPages(); page++) {
+                text.append(new PdfTextExtractor(reader).getTextFromPage(page)).append('\n');
+            }
+            assertThat(text.toString()).contains("Detailed Findings",
+                    "src/LongFinding-5.java", "Parameterized Query Remediation");
+        } finally {
+            reader.close();
         }
     }
 

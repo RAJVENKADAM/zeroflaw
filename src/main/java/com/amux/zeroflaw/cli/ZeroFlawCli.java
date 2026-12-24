@@ -1,9 +1,5 @@
 package com.amux.zeroflaw.cli;
 
-import com.amux.zeroflaw.model.FindingDetail;
-import com.amux.zeroflaw.model.ScanRecord;
-import com.amux.zeroflaw.model.VulnerabilityReport;
-import com.amux.zeroflaw.report.pdf.PdfReportService;
 import com.amux.zeroflaw.security.RawFinding;
 import com.amux.zeroflaw.security.SupportedLanguage;
 import com.amux.zeroflaw.security.sqli.TreeSitterSqliAnalyzer;
@@ -14,6 +10,7 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -439,23 +436,323 @@ public final class ZeroFlawCli implements Runnable {
     }
 
     static void writePdf(ScanResult result, Path output) throws IOException {
-        List<FindingDetail> details = result.findings().stream().map(finding ->
-                new FindingDetail(finding.lineNumber(), finding.column(), finding.sink(),
-                        finding.ruleId(), finding.severity(), finding.remediationSummary(),
-                        "No exploit payload is stored in this local report.",
-                        finding.parameterizedFix(), finding.filePath())).toList();
-        String id = result.scanId();
-        ScanRecord record = new ScanRecord(id, null, null, "SQLI_GUARD", "MULTI",
-                ScanRecord.InputType.REPOSITORY,
-                result.findings().isEmpty() ? ScanRecord.Status.SAFE : ScanRecord.Status.VULNERABLE,
-                result.findings().size(), 0, result.scannedAt(), result.repoName(),
-                result.branch(), null, result.scannedFilesCount(),
-                result.findings().stream().map(CliFinding::filePath).distinct().toList(),
-                null, score(result.findings().size()), List.of());
-        VulnerabilityReport report = new VulnerabilityReport(UUID.randomUUID().toString(), id,
-                result.findings().size() + " SQL injection finding(s) require review.",
-                details, "local-only", result.scannedAt(), result.repoName(), result.scannedFilesCount());
-        Files.write(output, new PdfReportService().generateCli(id, record, report));
+        PdfCanvas canvas = new PdfCanvas();
+        canvas.startPage();
+        canvas.heading("Executive Summary");
+        canvas.metadata(result);
+        canvas.heading("Severity Summary");
+        canvas.severitySummary(result.findings());
+        canvas.heading("Detailed Findings");
+        if (result.findings().isEmpty()) {
+            canvas.paragraph("No findings were reported.", 90, "F1", 10, PdfCanvas.DARK);
+        } else {
+            for (int index = 0; index < result.findings().size(); index++) {
+                canvas.finding(index + 1, result.findings().get(index));
+            }
+        }
+        Files.write(output, serializePdf(canvas.finish()));
+    }
+
+    private static byte[] serializePdf(List<String> pageStreams) throws IOException {
+        int objectCount = 5 + pageStreams.size() * 2;
+        List<byte[]> objects = new ArrayList<>(objectCount + 1);
+        objects.add(null);
+        for (int i = 0; i < objectCount; i++) objects.add(null);
+        objects.set(1, ascii("<< /Type /Catalog /Pages 2 0 R >>"));
+
+        StringBuilder kids = new StringBuilder("[");
+        for (int index = 0; index < pageStreams.size(); index++) {
+            kids.append(6 + index * 2).append(" 0 R ");
+        }
+        kids.append(']');
+        objects.set(2, ascii("<< /Type /Pages /Kids " + kids
+                + " /Count " + pageStreams.size() + " >>"));
+        objects.set(3, ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
+                + "/Encoding /WinAnsiEncoding >>"));
+        objects.set(4, ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold "
+                + "/Encoding /WinAnsiEncoding >>"));
+        objects.set(5, ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Courier "
+                + "/Encoding /WinAnsiEncoding >>"));
+
+        for (int index = 0; index < pageStreams.size(); index++) {
+            int pageObject = 6 + index * 2;
+            int contentObject = pageObject + 1;
+            objects.set(pageObject, ascii("<< /Type /Page /Parent 2 0 R "
+                    + "/MediaBox [0 0 595 842] "
+                    + "/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> "
+                    + "/Contents " + contentObject + " 0 R >>"));
+            byte[] stream = ascii(pageStreams.get(index));
+            ByteArrayOutputStream content = new ByteArrayOutputStream();
+            content.write(ascii("<< /Length " + stream.length + " >>\nstream\n"));
+            content.write(stream);
+            content.write(ascii("\nendstream"));
+            objects.set(contentObject, content.toByteArray());
+        }
+
+        ByteArrayOutputStream pdf = new ByteArrayOutputStream();
+        pdf.write(ascii("%PDF-1.4\n"));
+        long[] offsets = new long[objects.size()];
+        for (int objectId = 1; objectId < objects.size(); objectId++) {
+            offsets[objectId] = pdf.size();
+            pdf.write(ascii(objectId + " 0 obj\n"));
+            pdf.write(objects.get(objectId));
+            pdf.write(ascii("\nendobj\n"));
+        }
+        long xrefOffset = pdf.size();
+        pdf.write(ascii("xref\n0 " + objects.size() + "\n"));
+        pdf.write(ascii("0000000000 65535 f \n"));
+        for (int objectId = 1; objectId < objects.size(); objectId++) {
+            pdf.write(ascii(String.format(Locale.ROOT, "%010d 00000 n \n", offsets[objectId])));
+        }
+        pdf.write(ascii("trailer\n<< /Size " + objects.size() + " /Root 1 0 R >>\n"
+                + "startxref\n" + xrefOffset + "\n%%EOF\n"));
+        return pdf.toByteArray();
+    }
+
+    private static byte[] ascii(String value) {
+        return value.getBytes(StandardCharsets.US_ASCII);
+    }
+
+    private static String pdfLiteral(String value) {
+        String text = pdfText(value);
+        StringBuilder escaped = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char character = text.charAt(i);
+            if (character == '(' || character == ')' || character == '\\') {
+                escaped.append('\\').append(character);
+            } else {
+                escaped.append(character);
+            }
+        }
+        return escaped.toString();
+    }
+
+    private static String pdfText(String value) {
+        StringBuilder text = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char character = value.charAt(i);
+            if (character == '\t') {
+                text.append("    ");
+            } else if (character >= 32 && character <= 126) {
+                text.append(character);
+            } else {
+                text.append('?');
+            }
+        }
+        return text.toString();
+    }
+
+    private static List<String> wrapPdfText(String value, int maxCharacters) {
+        List<String> lines = new ArrayList<>();
+        for (String sourceLine : (value == null ? "" : value).split("\\R", -1)) {
+            String remaining = pdfText(sourceLine);
+            if (remaining.isEmpty()) {
+                lines.add("");
+                continue;
+            }
+            while (remaining.length() > maxCharacters) {
+                int split = remaining.lastIndexOf(' ', maxCharacters);
+                if (split <= 0) split = maxCharacters;
+                lines.add(remaining.substring(0, split));
+                remaining = remaining.substring(split).stripLeading();
+            }
+            lines.add(remaining);
+        }
+        return lines;
+    }
+
+    private static String pdfValue(String value) {
+        return value == null || value.isBlank() ? "(none)" : value;
+    }
+
+    private static final class PdfCanvas {
+        private static final float PAGE_WIDTH = 595;
+        private static final float LEFT = 42;
+        private static final float CONTENT_WIDTH = PAGE_WIDTH - LEFT * 2;
+        private static final float BOTTOM = 52;
+        private static final String BLUE = "0.114 0.306 0.847";
+        private static final String DARK = "0.08 0.09 0.12";
+        private static final String GRAY = "0.28 0.30 0.34";
+        private static final String LIGHT = "0.95 0.96 0.98";
+        private static final String BORDER = "0.76 0.79 0.84";
+        private static final String WHITE = "1 1 1";
+
+        private final List<String> pages = new ArrayList<>();
+        private StringBuilder stream;
+        private float y;
+        private int pageNumber;
+
+        private void startPage() {
+            pageNumber++;
+            stream = new StringBuilder();
+            if (pageNumber == 1) {
+                rectangle(0, 770, PAGE_WIDTH, 72, BLUE, null);
+                text("F2", 18, LEFT, 808, WHITE, "ZeroFlaw Security Audit Report");
+                text("F1", 9, LEFT, 787, WHITE, "EXECUTIVE SECURITY AUDIT");
+                y = 750;
+            } else {
+                rectangle(0, 804, PAGE_WIDTH, 38, BLUE, null);
+                text("F2", 11, LEFT, 818, WHITE, "ZeroFlaw Security Audit Report");
+                text("F1", 8, 460, 818, WHITE, "CONTINUED");
+                y = 784;
+            }
+        }
+
+        private List<String> finish() {
+            finishPage();
+            return List.copyOf(pages);
+        }
+
+        private void finishPage() {
+            if (stream == null) return;
+            line(LEFT, 40, PAGE_WIDTH - LEFT, 40, BORDER);
+            text("F1", 7, LEFT, 26, GRAY, "ZeroFlaw Local Security Audit");
+            text("F1", 7, PAGE_WIDTH - LEFT - 42, 26, GRAY, "Page " + pageNumber);
+            pages.add(stream.toString());
+            stream = null;
+        }
+
+        private void ensureSpace(float height) {
+            if (y - height < BOTTOM) {
+                finishPage();
+                startPage();
+            }
+        }
+
+        private void heading(String title) {
+            ensureSpace(28);
+            text("F2", 12, LEFT, y, BLUE, title);
+            y -= 18;
+            line(LEFT, y + 5, PAGE_WIDTH - LEFT, y + 5, BORDER);
+            y -= 8;
+        }
+
+        private void metadata(ScanResult result) {
+            String score = score(result.findings().size()) + "/100 ("
+                    + grade(score(result.findings().size())) + ")";
+            String[][] rows = {
+                    {"Repository Name", pdfValue(result.repoName()),
+                            "Branch", pdfValue(result.branch())},
+                    {"Scan Timestamp", result.scannedAt().toString(),
+                            "Files Scanned", Integer.toString(result.scannedFilesCount())},
+                    {"Security Score & Grade", score,
+                            "Total Findings", Integer.toString(result.findings().size())}
+            };
+            float cellWidth = CONTENT_WIDTH / 2;
+            for (String[] row : rows) {
+                List<String> leftLines = wrapPdfText(row[1], 42);
+                List<String> rightLines = wrapPdfText(row[3], 42);
+                int valueLines = Math.max(leftLines.size(), rightLines.size());
+                float height = 23 + valueLines * 11;
+                ensureSpace(height + 6);
+                float top = y;
+                drawMetadataCell(LEFT, top - height, cellWidth, height, row[0], leftLines);
+                drawMetadataCell(LEFT + cellWidth, top - height, cellWidth, height,
+                        row[2], rightLines);
+                y = top - height - 6;
+            }
+            y -= 4;
+        }
+
+        private void drawMetadataCell(float x, float bottom, float width, float height,
+                                      String label, List<String> valueLines) {
+            rectangle(x, bottom, width, height, LIGHT, BORDER);
+            text("F2", 7, x + 8, bottom + height - 10, GRAY, label.toUpperCase(Locale.ROOT));
+            for (int index = 0; index < valueLines.size(); index++) {
+                text("F3", 9, x + 8, bottom + height - 22 - index * 11, DARK,
+                        valueLines.get(index));
+            }
+        }
+
+        private void severitySummary(List<CliFinding> findings) {
+            long high = findings.stream().filter(f -> "HIGH".equalsIgnoreCase(f.severity())).count();
+            long medium = findings.stream().filter(f -> "MEDIUM".equalsIgnoreCase(f.severity())).count();
+            long low = findings.stream().filter(f -> "LOW".equalsIgnoreCase(f.severity())).count();
+            String[] labels = {"Severity", "HIGH", "MEDIUM", "LOW", "TOTAL"};
+            String[] counts = {"Count", Long.toString(high), Long.toString(medium),
+                    Long.toString(low), Integer.toString(findings.size())};
+            float columnWidth = CONTENT_WIDTH / labels.length;
+            float rowHeight = 24;
+            ensureSpace(rowHeight * 2 + 8);
+            float top = y;
+            for (int column = 0; column < labels.length; column++) {
+                float x = LEFT + column * columnWidth;
+                rectangle(x, top - rowHeight, columnWidth, rowHeight, BLUE, WHITE);
+                text("F2", 8, x + 7, top - 15, WHITE, labels[column]);
+                rectangle(x, top - rowHeight * 2, columnWidth, rowHeight, LIGHT, BORDER);
+                text("F1", 9, x + 7, top - rowHeight - 15, DARK, counts[column]);
+            }
+            y = top - rowHeight * 2 - 12;
+        }
+
+        private void finding(int number, CliFinding finding) {
+            gap(4);
+            String severityColor = switch (finding.severity() == null
+                    ? "" : finding.severity().toUpperCase(Locale.ROOT)) {
+                case "HIGH", "CRITICAL" -> "0.75 0.12 0.12";
+                case "MEDIUM" -> "0.70 0.36 0.05";
+                case "LOW" -> "0.05 0.48 0.36";
+                default -> GRAY;
+            };
+            paragraph("Finding " + number + " - " + pdfValue(finding.severity()),
+                    88, "F2", 11, severityColor);
+            paragraph("File Path: " + pdfValue(finding.filePath()),
+                    88, "F1", 9, DARK);
+            paragraph("Line Number: " + finding.lineNumber(),
+                    88, "F1", 9, DARK);
+            paragraph("Rule ID: " + pdfValue(finding.ruleId()),
+                    88, "F1", 9, DARK);
+            paragraph("Sink: " + pdfValue(finding.sink()),
+                    88, "F1", 9, DARK);
+            paragraph("Vulnerable Snippet:", 88, "F2", 9, DARK);
+            paragraph(pdfValue(finding.snippet()), 94, "F3", 8, GRAY);
+            paragraph("Parameterized Query Remediation:", 88, "F2", 9, DARK);
+            paragraph(pdfValue(finding.parameterizedFix()), 94, "F3", 8, GRAY);
+            gap(5);
+            line(LEFT, y, PAGE_WIDTH - LEFT, y, BORDER);
+            gap(10);
+        }
+
+        private void paragraph(String value, int maxCharacters, String font,
+                               float size, String color) {
+            float leading = size + 4;
+            for (String line : wrapPdfText(value, maxCharacters)) {
+                ensureSpace(leading);
+                text(font, size, LEFT, y, color, line);
+                y -= leading;
+            }
+        }
+
+        private void gap(float amount) {
+            y -= amount;
+            ensureSpace(0);
+        }
+
+        private void text(String font, float size, float x, float y,
+                          String color, String value) {
+            stream.append("BT /").append(font).append(' ').append(size)
+                    .append(" Tf ").append(color).append(" rg ")
+                    .append(x).append(' ').append(y).append(" Td (")
+                    .append(pdfLiteral(value)).append(") Tj ET\n");
+        }
+
+        private void rectangle(float x, float bottom, float width, float height,
+                               String fill, String stroke) {
+            stream.append(fill).append(" rg ")
+                    .append(x).append(' ').append(bottom).append(' ')
+                    .append(width).append(' ').append(height).append(" re f\n");
+            if (stroke != null) {
+                stream.append(stroke).append(" RG ")
+                        .append(x).append(' ').append(bottom).append(' ')
+                        .append(width).append(' ').append(height).append(" re S\n");
+            }
+        }
+
+        private void line(float x1, float y1, float x2, float y2, String color) {
+            stream.append(color).append(" RG ")
+                    .append(x1).append(' ').append(y1).append(" m ")
+                    .append(x2).append(' ').append(y2).append(" l S\n");
+        }
     }
 
     static String fixFor(SupportedLanguage language) {
