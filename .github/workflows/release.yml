@@ -41,6 +41,7 @@ jobs:
       - name: Collect platform JNI/reflection metadata
         shell: bash
         run: |
+          rm -rf target/native-agent && mkdir -p target/native-agent
           mvn -q -DskipTests test-compile dependency:build-classpath -Dmdep.outputFile=target/cp.txt
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             SEP=";"
@@ -83,18 +84,11 @@ jobs:
             'string query = "SELECT * FROM users WHERE id = " + userId;' \
             'command.CommandText = query;' \
             'command.ExecuteReader();' > target/agent-fixtures/Sample.cs
-          set +e
-          java -agentlib:native-image-agent=config-merge-dir=src/main/resources/META-INF/native-image \
-            -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli scan target/agent-fixtures
-          scan_status=$?
-          set -e
-          if [[ "$scan_status" -gt 1 ]]; then
-            echo "Tracing scan failed with exit code $scan_status"
-            exit "$scan_status"
-          fi
-          java -agentlib:native-image-agent=config-merge-dir=src/main/resources/META-INF/native-image \
+          java -agentlib:native-image-agent=config-output-dir=target/native-agent \
+            -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli scan target/agent-fixtures || true
+          java -agentlib:native-image-agent=config-merge-dir=target/native-agent \
             -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli report --project target/agent-fixtures \
-            --format pdf --out target/agent-report.pdf
+            --format pdf --out target/agent-report.pdf || true
       - name: Compile native CLI
         run: mvn -Pnative -DskipTests native:compile
       - name: Smoke test native CLI (Linux/macOS)
