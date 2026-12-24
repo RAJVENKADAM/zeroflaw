@@ -171,10 +171,19 @@
                         <configuration>
                             <mainClass>com.amux.zeroflaw.cli.ZeroFlawCli</mainClass>
                             <imageName>zeroflaw</imageName>
+                            <useArgFile>true</useArgFile>
+                            <resources>
+                                <autodetection>
+                                    <enabled>true</enabled>
+                                </autodetection>
+                            </resources>
                             <buildArgs>
                                 <buildArg>--no-fallback</buildArg>
                                 <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
                                 <buildArg>--initialize-at-run-time=org.treesitter.TSParser,org.treesitter.utils.NativeUtils</buildArg>
+                                <buildArg>-H:IncludeResources=lib/.*\.(dll|so|dylib)$</buildArg>
+                                <buildArg>-J-Xmx5g</buildArg>
+                                <buildArg>-Ob</buildArg>
                             </buildArgs>
                         </configuration>
                         <executions>

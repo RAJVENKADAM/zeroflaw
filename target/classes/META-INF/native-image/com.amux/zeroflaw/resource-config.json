@@ -2,13 +2,10 @@
   "resources": {
     "includes": [
       {
-        "pattern": "lib/.*tree-sitter.*\\.(dll|so|dylib)$"
+        "pattern": "\\Qlib/\\E.*\\.(dll|so|dylib)$"
       },
       {
-        "pattern": "META-INF/native-image/.*"
-      },
-      {
-        "pattern": "picocli\\.properties"
+        "pattern": ".*tree-sitter.*\\.(dll|so|dylib)$"
       }
     ]
   }

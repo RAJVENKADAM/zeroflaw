@@ -7,7 +7,7 @@ const os = require('os')
 const https = require('https')
 const { spawn } = require('child_process')
 
-const releaseRepository = process.env.ZEROFLAW_RELEASE_REPO || 'Rajvenkadam/zeroflaw'
+const releaseRepository = process.env.ZEROFLAW_RELEASE_REPO || 'RAJVENKADAM/zeroflaw'
 const localBinary = process.env.ZEROFLAW_LOCAL_BIN
 
 function platformAsset() {
