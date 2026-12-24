@@ -173,9 +173,11 @@
                             <imageName>zeroflaw</imageName>
                             <useArgFile>true</useArgFile>
                             <resources>
-                                <autodetection>
-                                    <enabled>true</enabled>
-                                </autodetection>
+                                <resourceIncludedPatterns>
+                                    <pattern>lib/.*\.dll\$</pattern>
+                                    <pattern>lib/.*\.so\$</pattern>
+                                    <pattern>lib/.*\.dylib\$</pattern>
+                                </resourceIncludedPatterns>
                             </resources>
                             <buildArgs>
                                 <buildArg>--no-fallback</buildArg>
