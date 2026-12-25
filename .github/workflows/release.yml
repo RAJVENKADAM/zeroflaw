@@ -15,8 +15,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-    continue-on-error: ${{ matrix.runner == 'macos-15-intel' }}
-    continue-on-error: ${{ matrix.runner == 'macos-15-intel' }}
+    continue-on-error: ${{ matrix.runner == 'macos-latest' }}
+    continue-on-error: ${{ matrix.runner == 'macos-latest' }}
       matrix:
         include:
           - runner: ubuntu-latest
