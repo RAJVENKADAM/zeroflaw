@@ -1,0 +1,17 @@
+{
+  "resources": {
+    "includes": [
+      {
+        "pattern": "lib/.*\\.dll$"
+      },
+      {
+        "pattern": "lib/.*\\.so$"
+      },
+      {
+        "pattern": "lib/.*\\.dylib$"
+      }
+    ],
+    "excludes": []
+  },
+  "bundles": []
+}

@@ -5,24 +5,48 @@ const fs = require('fs')
 const path = require('path')
 const os = require('os')
 const https = require('https')
-const { spawn } = require('child_process')
+const { spawn, execFileSync } = require('child_process')
+const pkg = require('../package.json')
 
 const releaseRepository = process.env.ZEROFLAW_RELEASE_REPO || 'RAJVENKADAM/zeroflaw'
 const localBinary = process.env.ZEROFLAW_LOCAL_BIN
 
-function platformAsset() {
+function platformInfo() {
   const platform = process.platform
   const architecture = process.arch
 
-  if (platform === 'win32' && architecture === 'x64') return 'zeroflaw-windows-x64.exe'
-  if (platform === 'darwin' && architecture === 'arm64') return 'zeroflaw-macos-arm64'
-  if (platform === 'linux' && architecture === 'x64') return 'zeroflaw-linux-x64'
+  if (platform === 'win32' && architecture === 'x64') {
+    return { archive: 'zeroflaw-windows-x64.zip', binary: 'zeroflaw-windows-x64.exe', type: 'zip' }
+  }
+  if (platform === 'darwin' && architecture === 'arm64') {
+    return { archive: 'zeroflaw-macos-arm64.tar.gz', binary: 'zeroflaw-macos-arm64', type: 'tgz' }
+  }
+  if (platform === 'linux' && architecture === 'x64') {
+    return { archive: 'zeroflaw-linux-x64.tar.gz', binary: 'zeroflaw-linux-x64', type: 'tgz' }
+  }
   throw new Error(`ZeroFlaw has no native binary for ${platform}/${architecture}.`)
 }
 
-function download(url, destination, redirectsLeft = 5) {
+function formatMB(bytes) {
+  return (bytes / (1024 * 1024)).toFixed(1)
+}
+
+function renderProgress(downloaded, total) {
+  if (!total || total <= 0) {
+    process.stderr.write(`\rDownloading ZeroFlaw CLI... ${formatMB(downloaded)} MB`)
+    return
+  }
+  const ratio = Math.min(1, downloaded / total)
+  const percent = Math.floor(ratio * 100)
+  const width = 24
+  const filled = Math.round(width * ratio)
+  const bar = '='.repeat(filled) + (filled < width ? '>' : '') + ' '.repeat(Math.max(0, width - filled - (filled < width ? 1 : 0)))
+  process.stderr.write(`\rDownloading ZeroFlaw CLI [${bar}] ${percent}% (${formatMB(downloaded)} / ${formatMB(total)} MB)`)
+}
+
+function downloadWithRetry(url, destination, redirectsLeft = 5, retriesLeft = 3) {
   return new Promise((resolve, reject) => {
-    const request = https.get(url, (response) => {
+    const request = https.get(url, { headers: { 'User-Agent': `zeroflaw-cli/${pkg.version}` } }, (response) => {
       if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
         response.resume()
         if (redirectsLeft === 0) {
@@ -34,7 +58,7 @@ function download(url, destination, redirectsLeft = 5) {
           reject(new Error('Refusing an insecure redirect while downloading the ZeroFlaw binary.'))
           return
         }
-        download(redirectedUrl, destination, redirectsLeft - 1).then(resolve, reject)
+        downloadWithRetry(redirectedUrl.toString(), destination, redirectsLeft - 1, retriesLeft).then(resolve, reject)
         return
       }
 
@@ -44,9 +68,27 @@ function download(url, destination, redirectsLeft = 5) {
         return
       }
 
-      const output = fs.createWriteStream(destination, { flags: 'wx', mode: 0o755 })
+      const totalBytes = Number(response.headers['content-length'] || 0)
+      let downloadedBytes = 0
+      let lastDraw = 0
+
+      const output = fs.createWriteStream(destination, { flags: 'w', mode: 0o755 })
+
+      response.on('data', (chunk) => {
+        downloadedBytes += chunk.length
+        const now = Date.now()
+        if (now - lastDraw >= 120 || downloadedBytes === totalBytes) {
+          lastDraw = now
+          renderProgress(downloadedBytes, totalBytes)
+        }
+      })
+
       response.pipe(output)
-      output.on('finish', () => output.close(resolve))
+      output.on('finish', () => {
+        renderProgress(downloadedBytes, totalBytes || downloadedBytes)
+        process.stderr.write('\n')
+        output.close(resolve)
+      })
       output.on('error', (error) => {
         response.destroy()
         output.close(() => reject(error))
@@ -56,8 +98,42 @@ function download(url, destination, redirectsLeft = 5) {
       })
     })
 
-    request.on('error', reject)
+    request.setTimeout(30000, () => {
+      request.destroy(new Error('Download stalled for 30 seconds.'))
+    })
+
+    request.on('error', (error) => {
+      if (retriesLeft > 0) {
+        process.stderr.write(`\nDownload interrupted (${error.message}). Retrying (${retriesLeft} left)...\n`)
+        setTimeout(() => {
+          downloadWithRetry(url, destination, redirectsLeft, retriesLeft - 1).then(resolve, reject)
+        }, 1500)
+      } else {
+        reject(error)
+      }
+    })
   })
+}
+
+function extractArchive(archivePath, targetDir, type) {
+  if (type === 'zip') {
+    if (process.platform === 'win32') {
+      try {
+        execFileSync('tar', ['-xf', archivePath, '-C', targetDir], { stdio: 'ignore' })
+        return
+      } catch {
+        execFileSync('powershell', [
+          '-NoProfile',
+          '-Command',
+          `Expand-Archive -LiteralPath '${archivePath.replace(/'/g, "''")}' -DestinationPath '${targetDir.replace(/'/g, "''")}' -Force`
+        ], { stdio: 'ignore' })
+        return
+      }
+    }
+    execFileSync('unzip', ['-o', archivePath, '-d', targetDir], { stdio: 'ignore' })
+  } else {
+    execFileSync('tar', ['-xzf', archivePath, '-C', targetDir], { stdio: 'ignore' })
+  }
 }
 
 async function getBinaryPath() {
@@ -69,27 +145,45 @@ async function getBinaryPath() {
     return resolved
   }
 
-  const asset = platformAsset()
-  const cacheDirectory = path.join(os.homedir(), '.zeroflaw', 'bin')
-  const cachedBinary = path.join(cacheDirectory, asset)
+  const info = platformInfo()
+  const cacheDirectory = path.join(os.homedir(), '.zeroflaw', 'bin', pkg.version)
+  const cachedBinary = path.join(cacheDirectory, info.binary)
   await fs.promises.mkdir(cacheDirectory, { recursive: true })
 
   try {
     await fs.promises.access(cachedBinary, fs.constants.X_OK)
     return cachedBinary
   } catch {
-    const temporaryBinary = path.join(cacheDirectory, `${asset}.download-${process.pid}`)
-    await fs.promises.rm(temporaryBinary, { force: true })
-    const url = `https://github.com/${releaseRepository}/releases/latest/download/${asset}`
+    const tempArchive = path.join(cacheDirectory, `${info.archive}.download-${process.pid}`)
+    const tempExtractDir = path.join(cacheDirectory, `extract-${process.pid}`)
+    await fs.promises.rm(tempArchive, { force: true })
+    await fs.promises.rm(tempExtractDir, { recursive: true, force: true })
+    await fs.promises.mkdir(tempExtractDir, { recursive: true })
+
+    const archiveUrl = `https://github.com/${releaseRepository}/releases/latest/download/${info.archive}`
+    const fallbackRawUrl = `https://github.com/${releaseRepository}/releases/latest/download/${info.binary}`
+
     try {
-      await download(url, temporaryBinary)
-      if (process.platform !== 'win32') {
-        await fs.promises.chmod(temporaryBinary, 0o755)
+      try {
+        await downloadWithRetry(archiveUrl, tempArchive)
+        process.stderr.write('Extracting ZeroFlaw CLI...\n')
+        extractArchive(tempArchive, tempExtractDir, info.type)
+        const extractedBinary = path.join(tempExtractDir, info.binary)
+        if (process.platform !== 'win32') {
+          await fs.promises.chmod(extractedBinary, 0o755)
+        }
+        await fs.promises.rename(extractedBinary, cachedBinary)
+      } catch (archiveErr) {
+        if (!String(archiveErr.message).includes('HTTP 404')) throw archiveErr
+        await downloadWithRetry(fallbackRawUrl, tempArchive)
+        if (process.platform !== 'win32') {
+          await fs.promises.chmod(tempArchive, 0o755)
+        }
+        await fs.promises.rename(tempArchive, cachedBinary)
       }
-      await fs.promises.rename(temporaryBinary, cachedBinary)
-    } catch (error) {
-      await fs.promises.rm(temporaryBinary, { force: true })
-      throw error
+    } finally {
+      await fs.promises.rm(tempArchive, { force: true })
+      await fs.promises.rm(tempExtractDir, { recursive: true, force: true })
     }
   }
 

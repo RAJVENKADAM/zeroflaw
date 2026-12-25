@@ -3,7 +3,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [7 0 R 9 0 R ] /Count 2 >>
+<< /Type /Pages /Kids [6 0 R ] /Count 1 >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -15,176 +15,104 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
 endobj
 6 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
 endobj
 7 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 8 0 R >>
-endobj
-8 0 obj
-<< /Length 6229 >>
+<< /Length 4595 >>
 stream
-1 1 1 rg 12.0 12.0 571.0 818.0 re f
-0.043 0.067 0.125 RG 12.0 12.0 571.0 818.0 re S
-1 1 1 rg 20.0 20.0 555.0 802.0 re f
-0.851 0.467 0.024 RG 20.0 20.0 555.0 802.0 re S
-1 1 1 rg 25.0 25.0 545.0 792.0 re f
-0.851 0.467 0.024 RG 25.0 25.0 545.0 792.0 re S
-0.043 0.067 0.125 rg 28.0 744.0 539.0 70.0 re f
-BT /F2 24.0 Tf 1 1 1 rg 44.0 786.0 Td (ZEROFLAW) Tj ET
-BT /F1 8.0 Tf 0.78 0.82 0.90 rg 46.0 766.0 Td (P O W E R E D   B Y   A M U X) Tj ET
-BT /F1 6.0 Tf 0.78 0.82 0.90 rg 46.0 751.0 Td (ZeroFlaw Security Audit Report) Tj ET
-BT /F2 9.0 Tf 1 1 1 rg 365.0 790.0 Td (CERTIFICATE OF SECURITY AUDIT) Tj ET
-BT /F1 7.0 Tf 0.78 0.82 0.90 rg 365.0 773.0 Td (Audit ID: ZF-20261225-8F77) Tj ET
-BT /F1 7.0 Tf 0.78 0.82 0.90 rg 365.0 760.0 Td (UTC: 2026-12-25T01:29:33.154133Z) Tj ET
-BT /F1 9.0 Tf 0.278 0.333 0.412 rg 138.38 700.0 Td (This certifies that the application repository below underwent local) Tj ET
-BT /F1 9.0 Tf 0.278 0.333 0.412 rg 136.04001 686.0 Td (static AST & taint-flow SQL Injection security verification using the) Tj ET
-BT /F1 9.0 Tf 0.278 0.333 0.412 rg 241.34 672.0 Td (ZeroFlaw Engine by AMUX.) Tj ET
-BT /F2 21.0 Tf 0.043 0.067 0.125 rg 161.0 638.0 Td (RAJVENKADAM/zeroflaw-core) Tj ET
-BT /F1 10.0 Tf 0.278 0.333 0.412 rg 266.3 620.0 Td (Branch: main) Tj ET
-0.706 0.325 0.047 rg 130.0 578.0 335.0 25.0 re f
-BT /F2 9.0 Tf 1 1 1 rg 213.26001 587.0 Td (ACTION REQUIRED - REMEDIATION REPORT) Tj ET
-0.973 0.980 0.988 rg 42.0 455.0 121.75 91.0 re f
-0.796 0.835 0.882 RG 42.0 455.0 121.75 91.0 re S
-0.310 0.275 0.898 rg 42.0 541.0 121.75 5.0 re f
-BT /F2 6.5 Tf 0.278 0.333 0.412 rg 79.215 525.0 Td (SECURITY GRADE) Tj ET
-BT /F2 20.0 Tf 0.043 0.067 0.125 rg 97.675 497.0 Td (B) Tj ET
-BT /F1 8.0 Tf 0.278 0.333 0.412 rg 82.075 477.0 Td (85/100 \(B\)) Tj ET
-0.973 0.980 0.988 rg 171.75 455.0 121.75 91.0 re f
-0.796 0.835 0.882 RG 171.75 455.0 121.75 91.0 re S
-0.310 0.275 0.898 rg 171.75 541.0 121.75 5.0 re f
-BT /F2 6.5 Tf 0.278 0.333 0.412 rg 208.965 525.0 Td (FILES ANALYZED) Tj ET
-BT /F2 20.0 Tf 0.043 0.067 0.125 rg 222.225 497.0 Td (73) Tj ET
-BT /F1 8.0 Tf 0.278 0.333 0.412 rg 207.66501 477.0 Td (Source Files) Tj ET
-0.973 0.980 0.988 rg 301.5 455.0 121.75 91.0 re f
-0.796 0.835 0.882 RG 301.5 455.0 121.75 91.0 re S
-0.310 0.275 0.898 rg 301.5 541.0 121.75 5.0 re f
-BT /F2 6.5 Tf 0.278 0.333 0.412 rg 328.575 525.0 Td (SQLI VULNERABILITIES) Tj ET
-BT /F2 20.0 Tf 0.043 0.067 0.125 rg 357.175 497.0 Td (1) Tj ET
-BT /F1 8.0 Tf 0.278 0.333 0.412 rg 345.735 477.0 Td (Detected) Tj ET
-0.973 0.980 0.988 rg 431.25 455.0 121.75 91.0 re f
-0.796 0.835 0.882 RG 431.25 455.0 121.75 91.0 re S
-0.310 0.275 0.898 rg 431.25 541.0 121.75 5.0 re f
-BT /F2 6.5 Tf 0.278 0.333 0.412 rg 466.775 525.0 Td (ENGINE COVERAGE) Tj ET
-BT /F2 11.0 Tf 0.043 0.067 0.125 rg 463.525 497.0 Td (7-Language) Tj ET
-BT /F1 8.0 Tf 0.278 0.333 0.412 rg 469.245 477.0 Td (AST + Taint) Tj ET
-0.043 0.067 0.125 rg 42.0 412.0 160.0 20.0 re f
-1 1 1 RG 42.0 412.0 160.0 20.0 re S
-BT /F2 8.0 Tf 1 1 1 rg 50.0 417.0 Td (Severity) Tj ET
-0.043 0.067 0.125 rg 202.0 412.0 80.0 20.0 re f
-1 1 1 RG 202.0 412.0 80.0 20.0 re S
-BT /F2 8.0 Tf 1 1 1 rg 210.0 417.0 Td (Count) Tj ET
-0.043 0.067 0.125 rg 282.0 412.0 271.0 20.0 re f
-1 1 1 RG 282.0 412.0 271.0 20.0 re S
-BT /F2 8.0 Tf 1 1 1 rg 290.0 417.0 Td (Status) Tj ET
-1 1 1 rg 42.0 392.0 160.0 20.0 re f
-0.796 0.835 0.882 RG 42.0 392.0 160.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 50.0 401.0 Td (CRITICAL) Tj ET
-1 1 1 rg 202.0 392.0 80.0 20.0 re f
-0.796 0.835 0.882 RG 202.0 392.0 80.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 210.0 401.0 Td (0) Tj ET
-1 1 1 rg 282.0 392.0 271.0 20.0 re f
-0.796 0.835 0.882 RG 282.0 392.0 271.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 290.0 401.0 Td (None detected) Tj ET
-0.973 0.980 0.988 rg 42.0 372.0 160.0 20.0 re f
-0.796 0.835 0.882 RG 42.0 372.0 160.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 50.0 381.0 Td (HIGH) Tj ET
-0.973 0.980 0.988 rg 202.0 372.0 80.0 20.0 re f
-0.796 0.835 0.882 RG 202.0 372.0 80.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 210.0 381.0 Td (1) Tj ET
-0.973 0.980 0.988 rg 282.0 372.0 271.0 20.0 re f
-0.796 0.835 0.882 RG 282.0 372.0 271.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 290.0 381.0 Td (Review required) Tj ET
-1 1 1 rg 42.0 352.0 160.0 20.0 re f
-0.796 0.835 0.882 RG 42.0 352.0 160.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 50.0 361.0 Td (MEDIUM) Tj ET
-1 1 1 rg 202.0 352.0 80.0 20.0 re f
-0.796 0.835 0.882 RG 202.0 352.0 80.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 210.0 361.0 Td (0) Tj ET
-1 1 1 rg 282.0 352.0 271.0 20.0 re f
-0.796 0.835 0.882 RG 282.0 352.0 271.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 290.0 361.0 Td (None detected) Tj ET
-0.973 0.980 0.988 rg 42.0 332.0 160.0 20.0 re f
-0.796 0.835 0.882 RG 42.0 332.0 160.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 50.0 341.0 Td (LOW) Tj ET
-0.973 0.980 0.988 rg 202.0 332.0 80.0 20.0 re f
-0.796 0.835 0.882 RG 202.0 332.0 80.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 210.0 341.0 Td (0) Tj ET
-0.973 0.980 0.988 rg 282.0 332.0 271.0 20.0 re f
-0.796 0.835 0.882 RG 282.0 332.0 271.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 290.0 341.0 Td (None detected) Tj ET
-1 1 1 rg 42.0 312.0 160.0 20.0 re f
-0.796 0.835 0.882 RG 42.0 312.0 160.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 50.0 321.0 Td (TOTAL) Tj ET
-1 1 1 rg 202.0 312.0 80.0 20.0 re f
-0.796 0.835 0.882 RG 202.0 312.0 80.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 210.0 321.0 Td (1) Tj ET
-1 1 1 rg 282.0 312.0 271.0 20.0 re f
-0.796 0.835 0.882 RG 282.0 312.0 271.0 20.0 re S
-BT /F1 8.0 Tf 0.090 0.125 0.200 rg 290.0 321.0 Td (Review required) Tj ET
-0.973 0.980 0.988 rg 55.0 225.0 485.0 44.0 re f
-0.796 0.835 0.882 RG 55.0 225.0 485.0 44.0 re S
-BT /F2 8.0 Tf 0.090 0.125 0.200 rg 212.22 251.0 Td (VERIFIED LOCALLY WITH ZERO CODE RETENTION) Tj ET
-BT /F1 8.0 Tf 0.278 0.333 0.412 rg 230.94 236.0 Td (ZeroFlaw Security Engine by AMUX) Tj ET
-BT /F1 7.0 Tf 0.278 0.333 0.412 rg 195.58 205.0 Td (Local static analysis certificate | Scan duration: 18.8s) Tj ET
-0.796 0.835 0.882 RG 42.0 43.0 m 553.0 43.0 l S
-BT /F1 7.0 Tf 0.278 0.333 0.412 rg 42.0 29.0 Td (ZeroFlaw by AMUX | Official Application Security Audit) Tj ET
-BT /F1 7.0 Tf 0.278 0.333 0.412 rg 465.0 29.0 Td (Page 1 of 2) Tj ET
-
-endstream
-endobj
-9 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 10 0 R >>
-endobj
-10 0 obj
-<< /Length 2149 >>
-stream
-1 1 1 rg 12.0 12.0 571.0 818.0 re f
-0.043 0.067 0.125 RG 12.0 12.0 571.0 818.0 re S
-1 1 1 rg 20.0 20.0 555.0 802.0 re f
-0.310 0.275 0.898 RG 20.0 20.0 555.0 802.0 re S
-1 1 1 rg 25.0 25.0 545.0 792.0 re f
-0.851 0.467 0.024 RG 25.0 25.0 545.0 792.0 re S
-0.043 0.067 0.125 rg 28.0 792.0 539.0 40.0 re f
-BT /F2 11.0 Tf 1 1 1 rg 42.0 808.0 Td (ZEROFLAW BY AMUX | REMEDIATION DOSSIER) Tj ET
-BT /F1 8.0 Tf 0.82 0.86 0.92 rg 434.0 808.0 Td (OFFICIAL SECURITY AUDIT) Tj ET
-0.690 0.102 0.102 rg 42.0 742.0 511.0 28.0 re f
-BT /F2 8.0 Tf 1 1 1 rg 52.0 757.0 Td ([HIGH] FINDING 1 | RULE: SQLI-001 | SINK: query) Tj ET
-BT /F2 9.0 Tf 0.090 0.125 0.200 rg 50.0 732.0 Td (File Path: src/test/java/com/amux/zeroflaw/security/sqli/TreeSitterSqliAnalyzerTest.java) Tj ET
-BT /F1 9.0 Tf 0.090 0.125 0.200 rg 50.0 717.0 Td (Line Number: 178) Tj ET
-BT /F1 9.0 Tf 0.090 0.125 0.200 rg 50.0 702.0 Td (Rule ID: SQLI-001 | Sink: query) Tj ET
-BT /F1 9.0 Tf 0.090 0.125 0.200 rg 50.0 687.0 Td (Impact: Untrusted input may influence SQL executed by query without parameterized bindings,) Tj ET
-BT /F1 9.0 Tf 0.090 0.125 0.200 rg 50.0 676.0 Td (allowing query logic to be altered.) Tj ET
-0.996 0.949 0.949 rg 46.0 631.0 503.0 30.0 re f
-0.796 0.835 0.882 RG 46.0 631.0 503.0 30.0 re S
-BT /F2 7.0 Tf 0.278 0.333 0.412 rg 54.0 648.0 Td (VULNERABLE CODE) Tj ET
-BT /F3 7.0 Tf 0.090 0.125 0.200 rg 54.0 634.0 Td (        return Stream.of\() Tj ET
-0.925 0.992 0.961 rg 46.0 571.0 503.0 50.0 re f
-0.796 0.835 0.882 RG 46.0 571.0 503.0 50.0 re S
-BT /F2 7.0 Tf 0.278 0.333 0.412 rg 54.0 608.0 Td (PARAMETERIZED QUERY REMEDIATION / FIX) Tj ET
-BT /F3 7.0 Tf 0.090 0.125 0.200 rg 54.0 594.0 Td (String sql = "SELECT * FROM table_name WHERE id = ?";) Tj ET
-BT /F3 7.0 Tf 0.090 0.125 0.200 rg 54.0 584.0 Td (PreparedStatement statement = connection.prepareStatement\(sql\);) Tj ET
-BT /F3 7.0 Tf 0.090 0.125 0.200 rg 54.0 574.0 Td (statement.setObject\(1, id\);) Tj ET
-0.796 0.835 0.882 RG 42.0 43.0 m 553.0 43.0 l S
-BT /F1 7.0 Tf 0.278 0.333 0.412 rg 42.0 29.0 Td (ZeroFlaw by AMUX | Official Application Security Audit) Tj ET
-BT /F1 7.0 Tf 0.278 0.333 0.412 rg 465.0 29.0 Td (Page 2 of 2) Tj ET
+0.114 0.306 0.847 rg 0.0 770.0 595.0 72.0 re f
+BT /F2 18.0 Tf 1 1 1 rg 42.0 808.0 Td (ZeroFlaw Security Audit Report) Tj ET
+BT /F1 9.0 Tf 1 1 1 rg 42.0 787.0 Td (EXECUTIVE SECURITY AUDIT) Tj ET
+BT /F2 12.0 Tf 0.114 0.306 0.847 rg 42.0 750.0 Td (Executive Summary) Tj ET
+0.76 0.79 0.84 RG 42.0 737.0 m 553.0 737.0 l S
+0.95 0.96 0.98 rg 42.0 690.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 42.0 690.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 50.0 714.0 Td (REPOSITORY NAME) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 50.0 702.0 Td (RAJVENKADAM/zeroflaw-core) Tj ET
+0.95 0.96 0.98 rg 297.5 690.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 297.5 690.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 305.5 714.0 Td (BRANCH) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 305.5 702.0 Td (main) Tj ET
+0.95 0.96 0.98 rg 42.0 650.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 42.0 650.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 50.0 674.0 Td (SCAN TIMESTAMP) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 50.0 662.0 Td (2026-12-25T13:12:21.610743200Z) Tj ET
+0.95 0.96 0.98 rg 297.5 650.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 297.5 650.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 305.5 674.0 Td (FILES SCANNED) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 305.5 662.0 Td (75) Tj ET
+0.95 0.96 0.98 rg 42.0 610.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 42.0 610.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 50.0 634.0 Td (SECURITY SCORE & GRADE) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 50.0 622.0 Td (85/100 \(B\)) Tj ET
+0.95 0.96 0.98 rg 297.5 610.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 297.5 610.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 305.5 634.0 Td (TOTAL FINDINGS) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 305.5 622.0 Td (1) Tj ET
+BT /F2 12.0 Tf 0.114 0.306 0.847 rg 42.0 600.0 Td (Severity Summary) Tj ET
+0.76 0.79 0.84 RG 42.0 587.0 m 553.0 587.0 l S
+0.114 0.306 0.847 rg 42.0 550.0 102.2 24.0 re f
+1 1 1 RG 42.0 550.0 102.2 24.0 re S
+BT /F2 8.0 Tf 1 1 1 rg 49.0 559.0 Td (Severity) Tj ET
+0.95 0.96 0.98 rg 42.0 526.0 102.2 24.0 re f
+0.76 0.79 0.84 RG 42.0 526.0 102.2 24.0 re S
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 49.0 535.0 Td (Count) Tj ET
+0.114 0.306 0.847 rg 144.2 550.0 102.2 24.0 re f
+1 1 1 RG 144.2 550.0 102.2 24.0 re S
+BT /F2 8.0 Tf 1 1 1 rg 151.2 559.0 Td (HIGH) Tj ET
+0.95 0.96 0.98 rg 144.2 526.0 102.2 24.0 re f
+0.76 0.79 0.84 RG 144.2 526.0 102.2 24.0 re S
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 151.2 535.0 Td (1) Tj ET
+0.114 0.306 0.847 rg 246.4 550.0 102.2 24.0 re f
+1 1 1 RG 246.4 550.0 102.2 24.0 re S
+BT /F2 8.0 Tf 1 1 1 rg 253.4 559.0 Td (MEDIUM) Tj ET
+0.95 0.96 0.98 rg 246.4 526.0 102.2 24.0 re f
+0.76 0.79 0.84 RG 246.4 526.0 102.2 24.0 re S
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 253.4 535.0 Td (0) Tj ET
+0.114 0.306 0.847 rg 348.59998 550.0 102.2 24.0 re f
+1 1 1 RG 348.59998 550.0 102.2 24.0 re S
+BT /F2 8.0 Tf 1 1 1 rg 355.59998 559.0 Td (LOW) Tj ET
+0.95 0.96 0.98 rg 348.59998 526.0 102.2 24.0 re f
+0.76 0.79 0.84 RG 348.59998 526.0 102.2 24.0 re S
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 355.59998 535.0 Td (0) Tj ET
+0.114 0.306 0.847 rg 450.8 550.0 102.2 24.0 re f
+1 1 1 RG 450.8 550.0 102.2 24.0 re S
+BT /F2 8.0 Tf 1 1 1 rg 457.8 559.0 Td (TOTAL) Tj ET
+0.95 0.96 0.98 rg 450.8 526.0 102.2 24.0 re f
+0.76 0.79 0.84 RG 450.8 526.0 102.2 24.0 re S
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 457.8 535.0 Td (1) Tj ET
+BT /F2 12.0 Tf 0.114 0.306 0.847 rg 42.0 514.0 Td (Detailed Findings) Tj ET
+0.76 0.79 0.84 RG 42.0 501.0 m 553.0 501.0 l S
+BT /F2 11.0 Tf 0.75 0.12 0.12 rg 42.0 484.0 Td (Finding 1 - HIGH) Tj ET
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 42.0 469.0 Td (File Path: src/test/java/com/amux/zeroflaw/security/sqli/TreeSitterSqliAnalyzerTest.java) Tj ET
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 42.0 456.0 Td (Line Number: 178) Tj ET
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 42.0 443.0 Td (Rule ID: SQLI-001) Tj ET
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 42.0 430.0 Td (Sink: exec) Tj ET
+BT /F2 9.0 Tf 0.08 0.09 0.12 rg 42.0 417.0 Td (Vulnerable Snippet:) Tj ET
+BT /F3 8.0 Tf 0.28 0.30 0.34 rg 42.0 404.0 Td (return Stream.of\() Tj ET
+BT /F2 9.0 Tf 0.08 0.09 0.12 rg 42.0 392.0 Td (Parameterized Query Remediation:) Tj ET
+BT /F3 8.0 Tf 0.28 0.30 0.34 rg 42.0 379.0 Td (String sql = "SELECT * FROM table_name WHERE id = ?";) Tj ET
+BT /F3 8.0 Tf 0.28 0.30 0.34 rg 42.0 367.0 Td (PreparedStatement statement = connection.prepareStatement\(sql\);) Tj ET
+BT /F3 8.0 Tf 0.28 0.30 0.34 rg 42.0 355.0 Td (statement.setObject\(1, id\);) Tj ET
+0.76 0.79 0.84 RG 42.0 338.0 m 553.0 338.0 l S
+0.76 0.79 0.84 RG 42.0 40.0 m 553.0 40.0 l S
+BT /F1 7.0 Tf 0.28 0.30 0.34 rg 42.0 26.0 Td (ZeroFlaw Local Security Audit) Tj ET
+BT /F1 7.0 Tf 0.28 0.30 0.34 rg 511.0 26.0 Td (Page 1) Tj ET
 
 endstream
 endobj
 xref
-0 11
+0 8
 0000000000 65535 f 
 0000000009 00000 n 
 0000000058 00000 n 
-0000000122 00000 n 
-0000000219 00000 n 
-0000000321 00000 n 
-0000000416 00000 n 
-0000000516 00000 n 
-0000000672 00000 n 
-0000006953 00000 n 
-0000007110 00000 n 
+0000000116 00000 n 
+0000000213 00000 n 
+0000000315 00000 n 
+0000000410 00000 n 
+0000000556 00000 n 
 trailer
-<< /Size 11 /Root 1 0 R >>
+<< /Size 8 /Root 1 0 R >>
 startxref
-9312
+5203
 %%EOF

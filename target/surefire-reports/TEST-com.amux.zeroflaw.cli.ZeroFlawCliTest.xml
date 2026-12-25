@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="4.224" tests="4" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="5.762" tests="10" errors="2" skipped="0" failures="1">
   <properties>
+    <property name="project.build.directory" value="C:\Users\Lenovo\AppData\Local\Temp\zeroflaw-ui-verify"/>
     <property name="java.specification.version" value="21"/>
     <property name="sun.cpu.isalist" value="amd64"/>
     <property name="sun.jnu.encoding" value="Cp1252"/>
@@ -15,11 +16,12 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="US"/>
     <property name="sun.boot.library.path" value="C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot\bin"/>
-    <property name="sun.java.command" value="C:\Users\Lenovo\AppData\Local\Temp\surefire12913019455853245468\surefirebooter-20261224172456063_3.jar C:\Users\Lenovo\AppData\Local\Temp\surefire12913019455853245468 2026-12-24T17-24-55_271-jvmRun1 surefire-20261224172456063_1tmp surefire_0-20261224172456063_2tmp"/>
+    <property name="sun.java.command" value="C:\Users\Lenovo\AppData\Local\Temp\surefire8699618709455090808\surefirebooter-20261225120411384_3.jar C:\Users\Lenovo\AppData\Local\Temp\surefire8699618709455090808 2026-12-25T12-04-10_539-jvmRun1 surefire-20261225120411384_1tmp surefire_0-20261225120411384_2tmp"/>
     <property name="jdk.debug" value="release"/>
+    <property name="test" value="ZeroFlawCliTest"/>
     <property name="surefire.test.class.path" value="E:\My Works\Completed Products\ZeroFlaw\target\test-classes;E:\My Works\Completed Products\ZeroFlaw\target\classes;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-starter-web\3.4.1\spring-boot-starter-web-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-starter\3.4.1\spring-boot-starter-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot\3.4.1\spring-boot-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-autoconfigure\3.4.1\spring-boot-autoconfigure-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-starter-logging\3.4.1\spring-boot-starter-logging-3.4.1.jar;C:\Users\Lenovo\.m2\repository\ch\qos\logback\logback-classic\1.5.12\logback-classic-1.5.12.jar;C:\Users\Lenovo\.m2\repository\ch\qos\logback\logback-core\1.5.12\logback-core-1.5.12.jar;C:\Users\Lenovo\.m2\repository\org\apache\logging\log4j\log4j-to-slf4j\2.24.3\log4j-to-slf4j-2.24.3.jar;C:\Users\Lenovo\.m2\repository\org\apache\logging\log4j\log4j-api\2.24.3\log4j-api-2.24.3.jar;C:\Users\Lenovo\.m2\repository\org\slf4j\jul-to-slf4j\2.0.16\jul-to-slf4j-2.0.16.jar;C:\Users\Lenovo\.m2\repository\jakarta\annotation\jakarta.annotation-api\2.1.1\jakarta.annotation-api-2.1.1.jar;C:\Users\Lenovo\.m2\repository\org\yaml\snakeyaml\2.3\snakeyaml-2.3.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-starter-json\3.4.1\spring-boot-starter-json-3.4.1.jar;C:\Users\Lenovo\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jdk8\2.18.2\jackson-datatype-jdk8-2.18.2.jar;C:\Users\Lenovo\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jsr310\2.18.2\jackson-datatype-jsr310-2.18.2.jar;C:\Users\Lenovo\.m2\repository\com\fasterxml\jackson\module\jackson-module-parameter-names\2.18.2\jackson-module-parameter-names-2.18.2.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-starter-tomcat\3.4.1\spring-boot-starter-tomcat-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\apache\tomcat\embed\tomcat-embed-core\10.1.34\tomcat-embed-core-10.1.34.jar;C:\Users\Lenovo\.m2\repository\org\apache\tomcat\embed\tomcat-embed-websocket\10.1.34\tomcat-embed-websocket-10.1.34.jar;C:\Users\Lenovo\.m2\repository\org\springframework\spring-web\6.2.1\spring-web-6.2.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\spring-beans\6.2.1\spring-beans-6.2.1.jar;C:\Users\Lenovo\.m2\repository\io\micrometer\micrometer-observation\1.14.2\micrometer-observation-1.14.2.jar;C:\Users\Lenovo\.m2\repository\io\micrometer\micrometer-commons\1.14.2\micrometer-commons-1.14.2.jar;C:\Users\Lenovo\.m2\repository\org\springframework\spring-webmvc\6.2.1\spring-webmvc-6.2.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\spring-context\6.2.1\spring-context-6.2.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\spring-expression\6.2.1\spring-expression-6.2.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-starter-data-mongodb\3.4.1\spring-boot-starter-data-mongodb-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\mongodb\mongodb-driver-sync\5.2.1\mongodb-driver-sync-5.2.1.jar;C:\Users\Lenovo\.m2\repository\org\mongodb\bson\5.2.1\bson-5.2.1.jar;C:\Users\Lenovo\.m2\repository\org\mongodb\mongodb-driver-core\5.2.1\mongodb-driver-core-5.2.1.jar;C:\Users\Lenovo\.m2\repository\org\mongodb\bson-record-codec\5.2.1\bson-record-codec-5.2.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\data\spring-data-mongodb\4.4.1\spring-data-mongodb-4.4.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\spring-tx\6.2.1\spring-tx-6.2.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\data\spring-data-commons\3.4.1\spring-data-commons-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\slf4j\slf4j-api\2.0.16\slf4j-api-2.0.16.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-starter-validation\3.4.1\spring-boot-starter-validation-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\apache\tomcat\embed\tomcat-embed-el\10.1.34\tomcat-embed-el-10.1.34.jar;C:\Users\Lenovo\.m2\repository\org\hibernate\validator\hibernate-validator\8.0.2.Final\hibernate-validator-8.0.2.Final.jar;C:\Users\Lenovo\.m2\repository\jakarta\validation\jakarta.validation-api\3.0.2\jakarta.validation-api-3.0.2.jar;C:\Users\Lenovo\.m2\repository\org\jboss\logging\jboss-logging\3.6.1.Final\jboss-logging-3.6.1.Final.jar;C:\Users\Lenovo\.m2\repository\com\fasterxml\classmate\1.7.0\classmate-1.7.0.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-starter-security\3.4.1\spring-boot-starter-security-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\spring-aop\6.2.1\spring-aop-6.2.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\security\spring-security-config\6.4.2\spring-security-config-6.4.2.jar;C:\Users\Lenovo\.m2\repository\org\springframework\security\spring-security-core\6.4.2\spring-security-core-6.4.2.jar;C:\Users\Lenovo\.m2\repository\org\springframework\security\spring-security-crypto\6.4.2\spring-security-crypto-6.4.2.jar;C:\Users\Lenovo\.m2\repository\org\springframework\security\spring-security-web\6.4.2\spring-security-web-6.4.2.jar;C:\Users\Lenovo\.m2\repository\io\jsonwebtoken\jjwt-api\0.12.6\jjwt-api-0.12.6.jar;C:\Users\Lenovo\.m2\repository\io\jsonwebtoken\jjwt-impl\0.12.6\jjwt-impl-0.12.6.jar;C:\Users\Lenovo\.m2\repository\io\jsonwebtoken\jjwt-jackson\0.12.6\jjwt-jackson-0.12.6.jar;C:\Users\Lenovo\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.18.2\jackson-databind-2.18.2.jar;C:\Users\Lenovo\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.18.2\jackson-annotations-2.18.2.jar;C:\Users\Lenovo\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.18.2\jackson-core-2.18.2.jar;C:\Users\Lenovo\.m2\repository\com\bucket4j\bucket4j_jdk17-core\8.23.0\bucket4j_jdk17-core-8.23.0.jar;C:\Users\Lenovo\.m2\repository\com\github\librepdf\openpdf\2.0.3\openpdf-2.0.3.jar;C:\Users\Lenovo\.m2\repository\info\picocli\picocli\4.7.6\picocli-4.7.6.jar;C:\Users\Lenovo\.m2\repository\info\picocli\picocli-codegen\4.7.6\picocli-codegen-4.7.6.jar;C:\Users\Lenovo\.m2\repository\io\github\bonede\tree-sitter\0.25.3\tree-sitter-0.25.3.jar;C:\Users\Lenovo\.m2\repository\io\github\bonede\tree-sitter-java\0.23.5\tree-sitter-java-0.23.5.jar;C:\Users\Lenovo\.m2\repository\io\github\bonede\tree-sitter-python\0.25.0\tree-sitter-python-0.25.0.jar;C:\Users\Lenovo\.m2\repository\io\github\bonede\tree-sitter-javascript\0.25.0\tree-sitter-javascript-0.25.0.jar;C:\Users\Lenovo\.m2\repository\io\github\bonede\tree-sitter-typescript\0.23.2\tree-sitter-typescript-0.23.2.jar;C:\Users\Lenovo\.m2\repository\io\github\bonede\tree-sitter-c-sharp\0.23.1\tree-sitter-c-sharp-0.23.1.jar;C:\Users\Lenovo\.m2\repository\io\github\bonede\tree-sitter-go\0.25.0\tree-sitter-go-0.25.0.jar;C:\Users\Lenovo\.m2\repository\io\github\bonede\tree-sitter-php\0.24.2\tree-sitter-php-0.24.2.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-starter-test\3.4.1\spring-boot-starter-test-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-test\3.4.1\spring-boot-test-3.4.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\boot\spring-boot-test-autoconfigure\3.4.1\spring-boot-test-autoconfigure-3.4.1.jar;C:\Users\Lenovo\.m2\repository\com\jayway\jsonpath\json-path\2.9.0\json-path-2.9.0.jar;C:\Users\Lenovo\.m2\repository\jakarta\xml\bind\jakarta.xml.bind-api\4.0.2\jakarta.xml.bind-api-4.0.2.jar;C:\Users\Lenovo\.m2\repository\jakarta\activation\jakarta.activation-api\2.1.3\jakarta.activation-api-2.1.3.jar;C:\Users\Lenovo\.m2\repository\net\minidev\json-smart\2.5.1\json-smart-2.5.1.jar;C:\Users\Lenovo\.m2\repository\net\minidev\accessors-smart\2.5.1\accessors-smart-2.5.1.jar;C:\Users\Lenovo\.m2\repository\org\ow2\asm\asm\9.6\asm-9.6.jar;C:\Users\Lenovo\.m2\repository\org\assertj\assertj-core\3.26.3\assertj-core-3.26.3.jar;C:\Users\Lenovo\.m2\repository\net\bytebuddy\byte-buddy\1.15.11\byte-buddy-1.15.11.jar;C:\Users\Lenovo\.m2\repository\org\awaitility\awaitility\4.2.2\awaitility-4.2.2.jar;C:\Users\Lenovo\.m2\repository\org\hamcrest\hamcrest\2.2\hamcrest-2.2.jar;C:\Users\Lenovo\.m2\repository\org\junit\jupiter\junit-jupiter\5.11.4\junit-jupiter-5.11.4.jar;C:\Users\Lenovo\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.11.4\junit-jupiter-api-5.11.4.jar;C:\Users\Lenovo\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\Lenovo\.m2\repository\org\junit\platform\junit-platform-commons\1.11.4\junit-platform-commons-1.11.4.jar;C:\Users\Lenovo\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\Lenovo\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.11.4\junit-jupiter-params-5.11.4.jar;C:\Users\Lenovo\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.11.4\junit-jupiter-engine-5.11.4.jar;C:\Users\Lenovo\.m2\repository\org\junit\platform\junit-platform-engine\1.11.4\junit-platform-engine-1.11.4.jar;C:\Users\Lenovo\.m2\repository\org\mockito\mockito-core\5.14.2\mockito-core-5.14.2.jar;C:\Users\Lenovo\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar;C:\Users\Lenovo\.m2\repository\org\objenesis\objenesis\3.3\objenesis-3.3.jar;C:\Users\Lenovo\.m2\repository\org\mockito\mockito-junit-jupiter\5.14.2\mockito-junit-jupiter-5.14.2.jar;C:\Users\Lenovo\.m2\repository\org\skyscreamer\jsonassert\1.5.3\jsonassert-1.5.3.jar;C:\Users\Lenovo\.m2\repository\com\vaadin\external\google\android-json\0.0.20131108.vaadin1\android-json-0.0.20131108.vaadin1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\spring-core\6.2.1\spring-core-6.2.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\spring-jcl\6.2.1\spring-jcl-6.2.1.jar;C:\Users\Lenovo\.m2\repository\org\springframework\spring-test\6.2.1\spring-test-6.2.1.jar;C:\Users\Lenovo\.m2\repository\org\xmlunit\xmlunit-core\2.10.0\xmlunit-core-2.10.0.jar;"/>
     <property name="sun.cpu.endian" value="little"/>
-    <property name="user.home" value="C:\Users\Lenovo\AppData\Local\Temp\zeroflaw-final-8fbb33e96648446f8611f4feb0336025"/>
+    <property name="user.home" value="C:\Users\Lenovo"/>
     <property name="user.language" value="en"/>
     <property name="java.specification.vendor" value="Oracle Corporation"/>
     <property name="java.version.date" value="2026-04-21"/>
@@ -30,7 +32,7 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
-    <property name="surefire.real.class.path" value="C:\Users\Lenovo\AppData\Local\Temp\surefire12913019455853245468\surefirebooter-20261224172456063_3.jar"/>
+    <property name="surefire.real.class.path" value="C:\Users\Lenovo\AppData\Local\Temp\surefire8699618709455090808\surefirebooter-20261225120411384_3.jar"/>
     <property name="user.script" value=""/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="21.0.11+10-LTS"/>
@@ -57,42 +59,788 @@
     <property name="java.vendor" value="Eclipse Adoptium"/>
     <property name="java.vm.version" value="21.0.11+10-LTS"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
-    <property name="maven.repo.local" value="C:\Users\Lenovo\.m2\repository"/>
     <property name="java.class.version" value="65.0"/>
-    <property name="argLine" value="-Duser.home=C:\Users\Lenovo\AppData\Local\Temp\zeroflaw-final-8fbb33e96648446f8611f4feb0336025"/>
   </properties>
-  <testcase name="cleanParameterizedQueryReturnsZero" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.971">
-    <system-out><![CDATA[┌─ ZeroFlaw Local Security Scan ──────────────┐
-REPOSITORY               BRANCH          FILES        FINDINGS    
-                         unknown         1            0           
-&amp#27;[32m  Clean: no SQL injection findings.&amp#27;[0m
+  <testcase name="cleanParameterizedQueryReturnsZero" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="3.063">
+    <system-out><![CDATA[[ZeroFlaw by AMUX] Discovered 1 source files. Starting local AST & taint analysis...
+/ [####################] 100% [1/1] | 0.3s | Findings: 0 | Scanning: repository.js
+[ZeroFlaw by AMUX] Scan complete: 1 files analyzed in 0.4s.
++-- ZeroFlaw Security Scan by AMUX ----------------------------------+
+Tool       : ZeroFlaw CLI by AMUX
+Repository : (none)
+Branch     : unknown
+Scanned    : 1 files (0.4s)
+Findings   : 0 issues
+Score      : 100/100 (Grade A+)
++----------------------------------------------------------------------+
+[PASS] Zero SQL Injection vulnerabilities detected. Verified by ZeroFlaw (AMUX).
++----------------------------------------------------------------------+
 &amp#27;[33mLocal-only scan; connect a repository to sync metadata.&amp#27;[0m
 ]]></system-out>
   </testcase>
-  <testcase name="exportsCachedReportAsMarkdownHtmlAndPdf" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.713">
-    <system-out><![CDATA[&amp#27;[32mReport saved: &amp#27;[0mC:\Users\Lenovo\AppData\Local\Temp\junit-269139419181883867\report-project\audit.md
-&amp#27;[32mReport saved: &amp#27;[0mC:\Users\Lenovo\AppData\Local\Temp\junit-269139419181883867\report-project\audit.html
-&amp#27;[32mReport saved: &amp#27;[0mC:\Users\Lenovo\AppData\Local\Temp\junit-269139419181883867\report-project\audit.pdf
+  <testcase name="pdfReportPaginatesLongFindingDetails" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.825">
+    <system-out><![CDATA[&amp#27;[32mReport saved: &amp#27;[0mC:\Users\Lenovo\AppData\Local\Temp\junit-10017909318932724736\long-report-project\multi-page.pdf
 ]]></system-out>
   </testcase>
-  <testcase name="connectDetectsGitHubOriginAndSavesTokenAndBinding" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="2.026">
+  <testcase name="exportsCachedReportAsMarkdownAndExecutivePdf" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.163">
+    <system-out><![CDATA[&amp#27;[32mReport saved: &amp#27;[0mC:\Users\Lenovo\AppData\Local\Temp\junit-12882078289772331835\report-project\audit.md
+&amp#27;[32mReport saved: &amp#27;[0mC:\Users\Lenovo\AppData\Local\Temp\junit-12882078289772331835\report-project\audit.pdf
+]]></system-out>
+  </testcase>
+  <testcase name="connectDetectsGitHubOriginAndSavesTokenAndBinding" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.774">
     <system-out><![CDATA[&amp#27;[32mConnected&amp#27;[0m  acme/sample  unknown
-Credentials saved to C:\Users\Lenovo\AppData\Local\Temp\junit-7704575217951301250\home\.zeroflaw\config.json
+Credentials saved to C:\Users\Lenovo\AppData\Local\Temp\junit-10811203488481689174\home\.zeroflaw\config.json
 ]]></system-out>
   </testcase>
-  <testcase name="scanFileAndLineRangeReportsOnlyMatchingFindingAndUsesVulnerabilityExitCode" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.49">
-    <system-out><![CDATA[┌─ ZeroFlaw Local Security Scan ──────────────┐
-REPOSITORY               BRANCH          FILES        FINDINGS    
-                         unknown         1            1           
+  <testcase name="scanFileAndLineRangeReportsOnlyMatchingFindingAndUsesVulnerabilityExitCode" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.308">
+    <system-out><![CDATA[[ZeroFlaw by AMUX] Discovered 1 source files. Starting local AST & taint analysis...
+/ [####################] 100% [1/1] | 0.0s | Findings: 1 | Scanning: controller.js
+[ZeroFlaw by AMUX] Scan complete: 1 files analyzed in 0.0s.
++-- ZeroFlaw Security Scan by AMUX ----------------------------------+
+Tool       : ZeroFlaw CLI by AMUX
+Repository : (none)
+Branch     : unknown
+Scanned    : 1 files (0.0s)
+Findings   : 1 issues
+Score      : 85/100 (Grade B)
 
-SEV  FILE                                   LINE    RULE      SINK                
-&amp#27;[31mHIGH&amp#27;[0m controller.js                          3       SQLI-001  db.query            
-     db.query(sql);
-&amp#27;[33m     Suggested parameterized pattern:&amp#27;[0m
-       const sql = "SELECT * FROM table_name WHERE id = ?";
-       await db.query(sql, [id]);
-&amp#27;[33m  Review each recommendation for your database driver and query.&amp#27;[0m
++----------------------------------------------------------------------+
+| [HIGH] RULE: SQLI-001 | SINK: db.query
++----------------------------------------------------------------------+
+  File     : controller.js (Line 3)
+  Issue    : Untrusted input may influence SQL executed by db.query without
+               parameterized bindings, allowing query logic to be altered.
+  Code     :
+    3 | db.query(sql);
+  Fix      : Replace dynamic query building with a parameterized statement:
+    const sql = "SELECT * FROM table_name WHERE id = ?";
+    await db.query(sql, [id]);
+
+Review each recommendation for your database driver and query.
 &amp#27;[33mLocal-only scan; connect a repository to sync metadata.&amp#27;[0m
+]]></system-out>
+  </testcase>
+  <testcase name="certificateWritesValid1920By1080PngForCleanScan" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.062">
+    <error message="Unresolved compilation problem: &#10;" type="java.lang.Error"><![CDATA[java.lang.Error: 
+Unresolved compilation problem: 
+
+	at com.amux.zeroflaw.cli.CertificatePng.generate(CertificatePng.java:65)
+	at com.amux.zeroflaw.cli.ZeroFlawCli$Certificate.call(ZeroFlawCli.java:353)
+	at com.amux.zeroflaw.cli.ZeroFlawCli$Certificate.call(ZeroFlawCli.java:1)
+	at picocli.CommandLine.executeUserObject(CommandLine.java:2045)
+	at picocli.CommandLine.access$1500(CommandLine.java:148)
+	at picocli.CommandLine$RunLast.executeUserObjectOfLastSubcommandWithSameParent(CommandLine.java:2465)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2457)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2419)
+	at picocli.CommandLine$AbstractParseResultHandler.execute(CommandLine.java:2277)
+	at picocli.CommandLine$RunLast.execute(CommandLine.java:2421)
+	at picocli.CommandLine.execute(CommandLine.java:2174)
+	at com.amux.zeroflaw.cli.ZeroFlawCliTest.certificateWritesValid1920By1080PngForCleanScan(ZeroFlawCliTest.java:208)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></error>
+  </testcase>
+  <testcase name="cliExportersContainNoDesktopOrAwtDependencies" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.042">
+    <failure message="&#10;Expecting actual:&#10;  &quot;﻿package com.amux.zeroflaw.cli;&#10;&#10;import java.io.ByteArrayOutputStream;&#10;import java.nio.charset.StandardCharsets;&#10;import java.time.format.DateTimeFormatter;&#10;import java.util.ArrayList;&#10;import java.util.List;&#10;import java.util.zip.CRC32;&#10;import java.util.zip.Deflater;&#10;&#10;/**&#10; * Renders the 1920x1080 ZeroFlaw verification certificate as a PNG.&#10; *&#10; * &lt;p&gt;&#10; * This renderer intentionally uses no {@code java.awt} or {@code javax.imageio}&#10; * dependency so the CLI stays usable in headless and native-image builds. All&#10; * layout constants below follow the AMUX white-theme architectural grid:&#10; * symmetric 64px outer margins, 6px brand accent bar, 1px structural hairlines&#10; * and semantic colour reserved strictly for security state.&lt;/p&gt;&#10; */&#10;public final class CertificatePng {&#10;&#10;    private CertificatePng() {&#10;    }&#10;&#10;    public static final int WIDTH = 1920;&#10;    public static final int HEIGHT = 1080;&#10;&#10;    // ---- AMUX brand + neutral surfaces (white theme) ----------------------&#10;    private static final int WHITE = 0xFFFFFFFF;&#10;    private static final int SURFACE = 0xFFF4F6F9;&#10;    private static final int BORDER = 0xFFE2E8F0;&#10;    private static final int BRAND = 0xFF065FF0;&#10;    private static final int BRAND_LIGHT = 0xFF2F7CFF;&#10;    private static final int INK = 0xFF111214;&#10;    private static final int SLATE = 0xFF4B5563;&#10;    private static final int MUTED = 0xFF6B7280;&#10;&#10;    // ---- Semantic status colours (security + severity only) --------------&#10;    private static final int GREEN = 0xFF10B981;&#10;    private static final int RED = 0xFFE5484D;&#10;    private static final int AMBER = 0xFFD97706;&#10;    private static final int STEEL = 0xFF475569;&#10;    private static final int GREEN_TINT = 0xFFECFDF5;&#10;    private static final int RED_TINT = 0xFFFEF2F2;&#10;    private static final int AMBER_TINT = 0xFFFFFBEB;&#10;    private static final int STEEL_TINT = 0xFFF1F5F9;&#10;&#10;    // ---- Symmetric architectural margins ---------------------------------&#10;    private static final int MARGIN_X = 64;&#10;    private static final int MARGIN_Y = 64;&#10;    private static final int CONTENT_W = WIDTH - MARGIN_X * 2;&#10;    private static final int CONTENT_H = HEIGHT - MARGIN_Y * 2;&#10;&#10;    // ---- Vertical grid (baseline top-down, no overlaps) ------------------&#10;    private static final int HEADER_TOP = MARGIN_Y + 24;&#10;    private static final int HEADER_H = 96;&#10;    private static final int HERO_TOP = 250;&#10;    private static final int HERO_H = 280;&#10;    private static final int CARDS_TOP = 566;&#10;    private static final int CARDS_H = 246;&#10;    private static final int FOOTER_TOP = 848;&#10;    private static final int FOOTER_H = 104;&#10;&#10;    public static byte[] generate(ZeroFlawCli.ScanResult result, String sha256Hex) {&#10;        Canvas canvas = new Canvas(WIDTH, HEIGHT);&#10;        canvas.background(WHITE);&#10;        canvas.rectangle(0, 0, WIDTH, 6, BRAND);&#10;&#10;        boolean clean = result.findings().isEmpty();&#10;        int score = ZeroFlawCli.score(result.findings().size());&#10;        String grade = ZeroFlawCli.grade(score);&#10;&#10;        drawHeader(canvas, result);&#10;        drawHero(canvas, result, clean, score, grade);&#10;        drawExecutiveSummaryCard(canvas, result, clean);&#10;        drawSeverityCard(canvas, result);&#10;        drawFooter(canvas, sha256Hex);&#10;&#10;        return canvas.png();&#10;    }&#10;&#10;    // ---------------------------------------------------------------------&#10;    // Header row: shield icon, brand block, right metadata box&#10;    // ---------------------------------------------------------------------&#10;    private static void drawHeader(Canvas canvas, ZeroFlawCli.ScanResult result) {&#10;        int iconSize = 56;&#10;        int iconLeft = MARGIN_X + 8;&#10;        int iconTop = HEADER_TOP + (HEADER_H - iconSize) / 2;&#10;        drawShield(canvas, iconLeft, iconTop, iconSize, BRAND);&#10;&#10;        int textX = iconLeft + iconSize + 18;&#10;        canvas.text(&quot;space-grotesk&quot;, 38, textX, HEADER_TOP + 44, INK, &quot;ZeroFlaw by AMUX&quot;);&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 13, textX, HEADER_TOP + 72, SLATE,&#10;                &quot;OFFICIAL SQL INJECTION SECURITY CERTIFICATE&quot;);&#10;&#10;        // Right-side metadata box (REPORT ID / GENERATED AT / BRANCH).&#10;        int boxW = 380;&#10;        int boxH = 88;&#10;        int boxX = WIDTH - MARGIN_X - boxW;&#10;        int boxY = HEADER_TOP + (HEADER_H - boxH) / 2;&#10;        canvas.roundedRect(boxX, boxY, boxW, boxH, 10, SURFACE, BORDER, 1);&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 9, boxX + 18, boxY + 22, MUTED, &quot;REPORT ID&quot;);&#10;        canvas.text(&quot;space-grotesk&quot;, 12, boxX + 18, boxY + 37, INK, ZeroFlawCli.auditId(result));&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 9, boxX + 18, boxY + 56, MUTED, &quot;GENERATED AT (UTC)&quot;);&#10;        canvas.text(&quot;space-grotesk&quot;, 11, boxX + 18, boxY + 70, INK, utc(result));&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 9, boxX + 252, boxY + 56, MUTED, &quot;BRANCH&quot;);&#10;        canvas.textFitted(&quot;space-grotesk&quot;, 11, boxX + 252, boxY + 70, INK,&#10;                result.branch() == null || result.branch().isBlank() ? &quot;unknown&quot; : result.branch(), 110);&#10;&#10;        canvas.line(MARGIN_X, HERO_TOP - 14, WIDTH - MARGIN_X, HERO_TOP - 14, BORDER, 1);&#10;    }&#10;&#10;    // ---------------------------------------------------------------------&#10;    // Hero status + metrics card&#10;    // ---------------------------------------------------------------------&#10;    private static void drawHero(Canvas canvas, ZeroFlawCli.ScanResult result,&#10;            boolean clean, int score, String grade) {&#10;        int x = MARGIN_X;&#10;        int y = HERO_TOP;&#10;        canvas.roundedRect(x, y, CONTENT_W, HERO_H, 16, WHITE, BORDER, 1);&#10;        canvas.rectangle(x, y, CONTENT_W, 4, BRAND);&#10;&#10;        // Status pill â€” first element of the card, clear of every metric.&#10;        String status = clean ? &quot;VERIFIED ZERO SQL INJECTION VULNERABILITIES&quot;&#10;                : &quot;VULNERABLE - ACTION REQUIRED&quot;;&#10;        int statusColor = clean ? GREEN : RED;&#10;        int pillH = 40;&#10;        int pillW = pillWidth(status);&#10;        canvas.roundedRect(x + 32, y + 28, pillW, pillH, 20, statusColor, null, 0);&#10;        canvas.textCentered(&quot;space-grotesk&quot;, 14, x + 32, y + 28, pillW, pillH, WHITE, status);&#10;&#10;        // 4-column metric grid, separated by 1px hairlines.&#10;        int gridTop = y + 84;&#10;        int gridBottom = y + HERO_H - 28;&#10;        int innerX = x + 32;&#10;        int innerW = CONTENT_W - 64;&#10;        int colW = innerW / 4;&#10;        for (int i = 1; i &lt; 4; i++) {&#10;            int dividerX = innerX + colW * i;&#10;            canvas.line(dividerX, gridTop + 6, dividerX, gridBottom, BORDER, 1);&#10;        }&#10;&#10;        // Col 1 â€” SECURITY SCORE&#10;        int c1 = innerX;&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 11, c1 + 18, gridTop + 20, MUTED, &quot;SECURITY SCORE&quot;);&#10;        canvas.text(&quot;space-grotesk&quot;, 54, c1 + 18, gridTop + 78, INK, Integer.toString(score));&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 14, c1 + 18, gridTop + 106, SLATE,&#10;                score + &quot; / 100 \u00B7 Grade &quot; + grade);&#10;&#10;        // Col 2 â€” REPOSITORY&#10;        int c2 = innerX + colW + 18;&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 11, c2, gridTop + 20, MUTED, &quot;REPOSITORY&quot;);&#10;        canvas.textFitted(&quot;space-grotesk&quot;, 26, c2, gridTop + 62, INK,&#10;                repoLabel(result), colW - 40);&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 13, c2, gridTop + 88, SLATE,&#10;                &quot;Branch: &quot; + (result.branch() == null || result.branch().isBlank() ? &quot;unknown&quot; : result.branch()));&#10;&#10;        // Col 3 â€” FILES SCANNED&#10;        int c3 = innerX + colW * 2 + 18;&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 11, c3, gridTop + 20, MUTED, &quot;FILES SCANNED&quot;);&#10;        canvas.text(&quot;space-grotesk&quot;, 44, c3, gridTop + 76, INK,&#10;                Integer.toString(result.scannedFilesCount()));&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 13, c3, gridTop + 100, SLATE, &quot;Source files analyzed&quot;);&#10;&#10;        // Col 4 â€” ENGINE&#10;        int c4 = innerX + colW * 3 + 18;&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 11, c4, gridTop + 20, MUTED, &quot;ENGINE&quot;);&#10;        canvas.textFitted(&quot;space-grotesk&quot;, 26, c4, gridTop + 62, INK, &quot;7-Language&quot;, colW - 40);&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 13, c4, gridTop + 88, SLATE, &quot;AST + taint analysis&quot;);&#10;    }&#10;&#10;    // ---------------------------------------------------------------------&#10;    // Executive summary card (left)&#10;    // ---------------------------------------------------------------------&#10;    private static void drawExecutiveSummaryCard(Canvas canvas, ZeroFlawCli.ScanResult result, boolean clean) {&#10;        int x = MARGIN_X;&#10;        int y = CARDS_TOP;&#10;        int w = 1040;&#10;        canvas.roundedRect(x, y, w, CARDS_H, 16, WHITE, BORDER, 1);&#10;        canvas.line(x + 32, y + 46, x + 96, y + 46, BRAND, 3);&#10;        canvas.text(&quot;space-grotesk&quot;, 14, x + 32, y + 78, INK, &quot;EXECUTIVE SUMMARY&quot;);&#10;&#10;        String summary = clean&#10;                ? &quot;No SQL injection vulnerabilities were detected in the scanned source.&quot;&#10;                : result.findings().size() + &quot; SQL injection finding(s) require remediation.&quot;;&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 14, x + 32, y + 108, SLATE, summary);&#10;&#10;        // Inner notice box with blue lock icon.&#10;        int noticeX = x + 32;&#10;        int noticeY = y + 130;&#10;        int noticeW = w - 64;&#10;        int noticeH = 84;&#10;        canvas.roundedRect(noticeX, noticeY, noticeW, noticeH, 10, SURFACE, BORDER, 1);&#10;        drawLock(canvas, noticeX + 22, noticeY + 30, BRAND);&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 12, noticeX + 64, noticeY + 30, INK,&#10;                &quot;LOCAL CLI AUDIT \u00B7 ZERO CODE RETENTION&quot;);&#10;        String note = &quot;Source code and snippets remain local; only anonymized finding metadata may be synced.&quot;;&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 12, noticeX + 64, noticeY + 54, SLATE, note);&#10;    }&#10;&#10;    // ---------------------------------------------------------------------&#10;    // Severity summary card (right)&#10;    // ---------------------------------------------------------------------&#10;    private static void drawSeverityCard(Canvas canvas, ZeroFlawCli.ScanResult result) {&#10;        int x = MARGIN_X + 1040 + 28;&#10;        int y = CARDS_TOP;&#10;        int w = WIDTH - MARGIN_X - x;&#10;        canvas.roundedRect(x, y, w, CARDS_H, 16, WHITE, BORDER, 1);&#10;        canvas.line(x + 32, y + 46, x + 96, y + 46, BRAND, 3);&#10;        canvas.text(&quot;space-grotesk&quot;, 14, x + 32, y + 78, INK, &quot;SEVERITY SUMMARY&quot;);&#10;&#10;        String[] levels = {&quot;HIGH&quot;, &quot;MEDIUM&quot;, &quot;LOW&quot;, &quot;INFO&quot;};&#10;        int[] colors = {RED, AMBER, BRAND, STEEL};&#10;        int innerX = x + 32;&#10;        int innerW = w - 64;&#10;        int gap = 14;&#10;        int pillW = (innerW - gap * 3) / 4;&#10;        int pillY = y + 106;&#10;        int pillH = 34;&#10;        for (int i = 0; i &lt; levels.length; i++) {&#10;            String level = levels[i];&#10;            long count = result.findings().stream()&#10;                    .filter(finding -&gt; level.equalsIgnoreCase(finding.severity())).count();&#10;            int px = innerX + i * (pillW + gap);&#10;            canvas.roundedRect(px, pillY, pillW, pillH, 17, colors[i], null, 0);&#10;            canvas.textCentered(&quot;space-grotesk&quot;, 12, px, pillY, pillW, pillH, WHITE, level);&#10;            canvas.textCentered(&quot;space-grotesk&quot;, 34, px, pillY + 46, pillW, 44, INK,&#10;                    Long.toString(count));&#10;        }&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 11, x + 32, y + CARDS_H - 24, MUTED,&#10;                &quot;Findings grouped by verified severity&quot;);&#10;    }&#10;&#10;    // ---------------------------------------------------------------------&#10;    // Footer: hash box + verification seal&#10;    // ---------------------------------------------------------------------&#10;    private static void drawFooter(Canvas canvas, String sha256Hex) {&#10;        int y = FOOTER_TOP;&#10;        int hashX = MARGIN_X;&#10;        int hashW = 700;&#10;        canvas.roundedRect(hashX, y, hashW, FOOTER_H, 12, SURFACE, BORDER, 1);&#10;        drawKey(canvas, hashX + 18, y + 30, BRAND);&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 10, hashX + 48, y + 32, MUTED, &quot;SHA-256 VERIFICATION HASH&quot;);&#10;        String hash = sha256Hex == null ? &quot;&quot; : sha256Hex;&#10;        canvas.textFitted(&quot;space-grotesk&quot;, 13, hashX + 48, y + 58, INK, hash, hashW - 80);&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 10, hashX + 48, y + 80, SLATE,&#10;                &quot;Fingerprint covers the exact local scan result.&quot;);&#10;&#10;        drawSeal(canvas, WIDTH - MARGIN_X - 64, y + FOOTER_H / 2, 52);&#10;&#10;        canvas.line(MARGIN_X, FOOTER_TOP - 16, WIDTH - MARGIN_X, FOOTER_TOP - 16, BORDER, 1);&#10;        canvas.text(&quot;plus-jakarta-sans&quot;, 10, MARGIN_X, HEIGHT - 28, MUTED,&#10;                &quot;ZeroFlaw by AMUX \u00B7 amux.in \u00B7 Confidential client delivery&quot;);&#10;        canvas.textRight(&quot;plus-jakarta-sans&quot;, 10, WIDTH - MARGIN_X, HEIGHT - 28, MUTED,&#10;                &quot;VERIFIED BY AMUX&quot;);&#10;    }&#10;&#10;    // ---------------------------------------------------------------------&#10;    // Decorative vector elements&#10;    // ---------------------------------------------------------------------&#10;    private static void drawShield(Canvas canvas, int x, int y, int size, int color) {&#10;        float s = size / 38f;&#10;        float cx = x + size / 2f;&#10;        float top = y + 2 * s;&#10;        float bottom = y + size;&#10;        List&lt;float[]&gt; left = new ArrayList&lt;&gt;();&#10;        List&lt;float[]&gt; right = new ArrayList&lt;&gt;();&#10;        left.add(new float[]{cx - 16 * s, top});&#10;        left.add(new float[]{cx - 18 * s, y + 12 * s});&#10;        left.add(new float[]{cx - 12 * s, y + 27 * s});&#10;        left.add(new float[]{cx, bottom});&#10;        right.add(new float[]{cx + 16 * s, top});&#10;        right.add(new float[]{cx + 18 * s, y + 12 * s});&#10;        right.add(new float[]{cx + 12 * s, y + 27 * s});&#10;        right.add(new float[]{cx, bottom});&#10;        List&lt;float[]&gt; poly = new ArrayList&lt;&gt;();&#10;        poly.addAll(left);&#10;        for (int i = right.size() - 1; i &gt;= 0; i--) {&#10;            poly.add(right.get(i));&#10;        }&#10;        canvas.fillPolygon(poly, color);&#10;        // Checkmark.&#10;        canvas.line((int) (cx - 8 * s), (int) (y + 19 * s), (int) (cx - 2 * s), (int) (y + 25 * s), WHITE, 3);&#10;        canvas.line((int) (cx - 2 * s), (int) (y + 25 * s), (int) (cx + 9 * s), (int) (y + 13 * s), WHITE, 3);&#10;    }&#10;&#10;    private static void drawLock(Canvas canvas, int x, int y, int color) {&#10;        canvas.roundedRect(x, y + 8, 18, 14, 3, color, null, 0);&#10;        canvas.strokeArc(x + 4, y, 10, 12, color, 2);&#10;        canvas.roundedRect(x + 7, y + 13, 4, 5, 2, WHITE, null, 0);&#10;    }&#10;&#10;    private static void drawKey(Canvas canvas, int x, int y, int color) {&#10;        canvas.strokeCircle(x, y, 6, color, 2);&#10;        canvas.line(x + 6, y, x + 20, y, color, 2);&#10;        canvas.line(x + 15, y, x + 15, y + 5, color, 2);&#10;        canvas.line(x + 19, y, x + 19, y + 4, color, 2);&#10;    }&#10;&#10;    private static void drawSeal(Canvas canvas, int cx, int cy, int radius) {&#10;        canvas.strokeCircle(cx, cy, radius, BRAND, 3);&#10;        canvas.strokeCircle(cx, cy, radius - 7, BORDER, 2);&#10;        canvas.textCenteredAt(&quot;space-grotesk&quot;, 12, cx, cy - 10, INK, &quot;VERIFIED&quot;);&#10;        canvas.textCenteredAt(&quot;space-grotesk&quot;, 12, cx, cy + 8, BRAND, &quot;AMUX&quot;);&#10;    }&#10;&#10;    // ---------------------------------------------------------------------&#10;    // Small layout / data helpers&#10;    // ---------------------------------------------------------------------&#10;    private static String utc(ZeroFlawCli.ScanResult result) {&#10;        return DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm:ss &apos;UTC&apos;&quot;)&#10;                .withZone(java.time.ZoneOffset.UTC)&#10;                .format(result.scannedAt());&#10;    }&#10;&#10;    private static String repoLabel(ZeroFlawCli.ScanResult result) {&#10;        String name = result.repoName();&#10;        return name == null || name.isBlank() ? &quot;local-project&quot; : name;&#10;    }&#10;&#10;    private static int pillWidth(String status) {&#10;        return 32 + (int) Math.ceil(status.length() * 8.2f) + 32;&#10;    }&#10;&#10;    // =====================================================================&#10;    // Pixel canvas + bitmap font (no java.awt / javax.imageio dependency)&#10;    // =====================================================================&#10;    private static final class Canvas {&#10;&#10;        private final int width;&#10;        private final int height;&#10;        private final int[] pixels;&#10;&#10;        Canvas(int width, int height) {&#10;            this.width = width;&#10;            this.height = height;&#10;            this.pixels = new int[width * height];&#10;        }&#10;&#10;        void background(int color) {&#10;            java.util.Arrays.fill(pixels, color);&#10;        }&#10;&#10;        void rectangle(int x, int y, int w, int h, int color) {&#10;            int x0 = Math.max(0, x);&#10;            int y0 = Math.max(0, y);&#10;            int x1 = Math.min(width, x + w);&#10;            int y1 = Math.min(height, y + h);&#10;            for (int py = y0; py &lt; y1; py++) {&#10;                int row = py * width;&#10;                for (int px = x0; px &lt; x1; px++) {&#10;                    pixels[row + px] = color;&#10;                }&#10;            }&#10;        }&#10;&#10;        void roundedRect(int x, int y, int w, int h, int radius, Integer fill, Integer stroke, int strokeWidth) {&#10;            int r = Math.min(radius, Math.min(w, h) / 2);&#10;            for (int py = y; py &lt; y + h; py++) {&#10;                for (int px = x; px &lt; x + w; px++) {&#10;                    if (px &lt; 0 || py &lt; 0 || px &gt;= width || py &gt;= height) {&#10;                        continue;&#10;                    }&#10;                    boolean inside = insideRounded(px, py, x, y, w, h, r);&#10;                    if (inside &amp;&amp; fill != null) {&#10;                        blend(px, py, fill, 1f);&#10;                    } else if (!inside &amp;&amp; stroke != null) {&#10;                        // Anti-aliased stroke just outside the fill boundary.&#10;                        boolean near = insideRounded(px, py, x - strokeWidth, y - strokeWidth,&#10;                                w + strokeWidth * 2, h + strokeWidth * 2, r + strokeWidth);&#10;                        if (near) {&#10;                            blend(px, py, stroke, 1f);&#10;                        }&#10;                    }&#10;                }&#10;            }&#10;        }&#10;&#10;        private boolean insideRounded(int px, int py, int x, int y, int w, int h, int r) {&#10;            if (px &lt; x || py &lt; y || px &gt;= x + w || py &gt;= y + h) {&#10;                return false;&#10;            }&#10;            int cx;&#10;            int cy;&#10;            int cxp = px;&#10;            int cyp = py;&#10;            if (cxp &lt; x + r) {&#10;                cx = x + r;&#10;            } else if (cxp &gt;= x + w - r) {&#10;                cx = x + w - r - 1;&#10;            } else {&#10;                cx = cxp;&#10;            }&#10;            if (cyp &lt; y + r) {&#10;                cy = y + r;&#10;            } else if (cyp &gt;= y + h - r) {&#10;                cy = y + h - r - 1;&#10;            } else {&#10;                cy = cyp;&#10;            }&#10;            int dx = cxp - cx;&#10;            int dy = cyp - cy;&#10;            return dx * dx + dy * dy &lt;= r * r;&#10;        }&#10;&#10;        void line(int x1, int y1, int x2, int y2, int color, int thickness) {&#10;            int dx = Math.abs(x2 - x1);&#10;            int dy = Math.abs(y2 - y1);&#10;            int steps = Math.max(dx, dy);&#10;            if (steps == 0) {&#10;                plotSquare(x1, y1, thickness, color);&#10;                return;&#10;            }&#10;            for (int i = 0; i &lt;= steps; i++) {&#10;                float t = i / (float) steps;&#10;                int px = Math.round(x1 + (x2 - x1) * t);&#10;                int py = Math.round(y1 + (y2 - y1) * t);&#10;                plotSquare(px, py, thickness, color);&#10;            }&#10;        }&#10;&#10;        private void plotSquare(int cx, int cy, int thickness, int color) {&#10;            int half = thickness / 2;&#10;            int start = half;&#10;            int end = thickness - half - 1;&#10;            for (int dy = -start; dy &lt;= end; dy++) {&#10;                for (int dx = -start; dx &lt;= end; dx++) {&#10;                    int px = cx + dx;&#10;                    int py = cy + dy;&#10;                    if (px &lt; 0 || py &lt; 0 || px &gt;= width || py &gt;= height) {&#10;                        continue;&#10;                    }&#10;                    pixels[py * width + px] = color;&#10;                }&#10;            }&#10;        }&#10;&#10;        void strokeCircle(int cx, int cy, int radius, int color, int thickness) {&#10;            int outer = radius + thickness / 2;&#10;            int inner = radius - thickness / 2;&#10;            for (int py = cy - outer; py &lt;= cy + outer; py++) {&#10;                for (int px = cx - outer; px &lt;= cx + outer; px++) {&#10;                    if (px &lt; 0 || py &lt; 0 || px &gt;= width || py &gt;= height) {&#10;                        continue;&#10;                    }&#10;                    double dist = Math.hypot(px - cx, py - cy);&#10;                    if (dist &lt;= outer &amp;&amp; dist &gt;= inner) {&#10;                        blend(px, py, color, 1f);&#10;                    }&#10;                }&#10;            }&#10;        }&#10;&#10;        void strokeArc(int x, int y, int w, int h, int color, int thickness) {&#10;            // Draw the top half of an ellipse as a lock shackle.&#10;            int cx = x + w / 2;&#10;            int cy = y + h;&#10;            int rx = w / 2;&#10;            int ry = h;&#10;            for (int angle = 0; angle &lt;= 180; angle++) {&#10;                double rad = Math.toRadians(angle);&#10;                int px = cx + (int) Math.round(rx * Math.cos(rad));&#10;                int py = cy - (int) Math.round(ry * Math.sin(rad));&#10;                plotSquare(px, py, thickness, color);&#10;            }&#10;        }&#10;&#10;        void fillPolygon(List&lt;float[]&gt; points, int color) {&#10;            float minY = Float.MAX_VALUE;&#10;            float maxY = -Float.MAX_VALUE;&#10;            for (float[] p : points) {&#10;                minY = Math.min(minY, p[1]);&#10;                maxY = Math.max(maxY, p[1]);&#10;            }&#10;            int yStart = Math.max(0, (int) Math.floor(minY));&#10;            int yEnd = Math.min(height - 1, (int) Math.ceil(maxY));&#10;            for (int py = yStart; py &lt;= yEnd; py++) {&#10;                float scanY = py + 0.5f;&#10;                List&lt;Float&gt; xs = new ArrayList&lt;&gt;();&#10;                for (int i = 0; i &lt; points.size(); i++) {&#10;                    float[] a = points.get(i);&#10;                    float[] b = points.get((i + 1) % points.size());&#10;                    if ((a[1] &lt;= scanY &amp;&amp; b[1] &gt; scanY) || (b[1] &lt;= scanY &amp;&amp; a[1] &gt; scanY)) {&#10;                        float t = (scanY - a[1]) / (b[1] - a[1]);&#10;                        xs.add(a[0] + t * (b[0] - a[0]));&#10;                    }&#10;                }&#10;                xs.sort(Float::compare);&#10;                for (int i = 0; i + 1 &lt; xs.size(); i += 2) {&#10;                    int x0 = Math.max(0, (int) Math.ceil(xs.get(i)));&#10;                    int x1 = Math.min(width - 1, (int) Math.floor(xs.get(i + 1)));&#10;                    for (int px = x0; px &lt;= x1; px++) {&#10;                        pixels[py * width + px] = color;&#10;                    }&#10;                }&#10;            }&#10;        }&#10;&#10;        private void blend(int px, int py, int color, float alpha) {&#10;            if (alpha &gt;= 1f) {&#10;                pixels[py * width + px] = color;&#10;                return;&#10;            }&#10;            int dst = pixels[py * width + px];&#10;            int dr = (dst &gt;&gt; 16) &amp; 0xFF;&#10;            int dg = (dst &gt;&gt; 8) &amp; 0xFF;&#10;            int db = dst &amp; 0xFF;&#10;            int sr = (color &gt;&gt; 16) &amp; 0xFF;&#10;            int sg = (color &gt;&gt; 8) &amp; 0xFF;&#10;            int sb = color &amp; 0xFF;&#10;            int r = (int) (dr + (sr - dr) * alpha);&#10;            int g = (int) (dg + (sg - dg) * alpha);&#10;            int b = (int) (db + (sb - db) * alpha);&#10;            pixels[py * width + px] = 0xFF000000 | (r &lt;&lt; 16) | (g &lt;&lt; 8) | b;&#10;        }&#10;&#10;        // ---- Text --------------------------------------------------------&#10;        void text(String font, float size, int x, int baseline, int color, String value) {&#10;            BitmapFont draw = BitmapFont.forFont(font);&#10;            draw.draw(this, value, x, baseline, size, color);&#10;        }&#10;&#10;        void textCentered(String font, float size, int x, int y, int w, int h, int color, String value) {&#10;            BitmapFont draw = BitmapFont.forFont(font);&#10;            float textWidth = draw.measure(value, size);&#10;            int tx = x + (int) Math.round((w - textWidth) / 2f);&#10;            int baseline = y + (int) Math.round((h + draw.capHeight(size)) / 2f);&#10;            draw.draw(this, value, tx, baseline, size, color);&#10;        }&#10;&#10;        void textCenteredOffset(String font, float size, int cx, int y, int w, int h,&#10;                int color, String value, int baselineOffset) {&#10;            BitmapFont draw = BitmapFont.forFont(font);&#10;            float textWidth = draw.measure(value, size);&#10;            int tx = cx + (int) Math.round((w - textWidth) / 2f);&#10;            int baseline = y + (int) Math.round((h + draw.capHeight(size)) / 2f) + baselineOffset;&#10;            draw.draw(this, value, tx, baseline, size, color);&#10;        }&#10;&#10;        void textCenteredAt(String font, float size, int cx, int baseline, int color, String value) {&#10;            BitmapFont draw = BitmapFont.forFont(font);&#10;            float textWidth = draw.measure(value, size);&#10;            draw.draw(this, value, cx - (int) Math.round(textWidth / 2f), baseline, size, color);&#10;        }&#10;&#10;        void textRight(String font, float size, int rightX, int baseline, int color, String value) {&#10;            BitmapFont draw = BitmapFont.forFont(font);&#10;            float textWidth = draw.measure(value, size);&#10;            draw.draw(this, value, rightX - (int) Math.round(textWidth), baseline, size, color);&#10;        }&#10;&#10;        void textFitted(String font, float size, int x, int baseline, int color,&#10;                String value, int maxWidth) {&#10;            BitmapFont draw = BitmapFont.forFont(font);&#10;            String safe = value == null ? &quot;&quot; : value;&#10;            float fitted = size;&#10;            while (fitted &gt; 6 &amp;&amp; draw.measure(safe, fitted) &gt; maxWidth) {&#10;                fitted -= 0.5f;&#10;            }&#10;            if (draw.measure(safe, fitted) &gt; maxWidth) {&#10;                String ellipsis = &quot;...&quot;;&#10;                int end = safe.length();&#10;                while (end &gt; 0 &amp;&amp; draw.measure(safe.substring(0, end) + ellipsis, fitted) &gt; maxWidth) {&#10;                    end--;&#10;                }&#10;                safe = end == 0 &amp;&amp; draw.measure(ellipsis, fitted) &gt; maxWidth&#10;                        ? &quot;&quot; : safe.substring(0, end) + ellipsis;&#10;            }&#10;            draw.draw(this, safe, x, baseline, fitted, color);&#10;        }&#10;&#10;        // ---- PNG encoding -------------------------------------------------&#10;        byte[] png() {&#10;            ByteArrayOutputStream out = new ByteArrayOutputStream();&#10;            out.write(new byte[]{(byte) 0x89, &apos;P&apos;, &apos;N&apos;, &apos;G&apos;, &apos;\r&apos;, &apos;\n&apos;, 0x1A, &apos;\n&apos;}, 0, 8);&#10;&#10;            byte[] ihdr = new byte[13];&#10;            writeInt(ihdr, 0, width);&#10;            writeInt(ihdr, 4, height);&#10;            ihdr[8] = 8;   // bit depth&#10;            ihdr[9] = 6;   // RGBA&#10;            ihdr[10] = 0;  // deflate&#10;            ihdr[11] = 0;  // adaptive filtering&#10;            ihdr[12] = 0;  // no interlace&#10;            chunk(out, &quot;IHDR&quot;, ihdr);&#10;&#10;            int rowBytes = width * 4;&#10;            byte[] raw = new byte[(rowBytes + 1) * height];&#10;            int cursor = 0;&#10;            for (int py = 0; py &lt; height; py++) {&#10;                raw[cursor++] = 0; // filter type None&#10;                int row = py * width;&#10;                for (int px = 0; px &lt; width; px++) {&#10;                    int argb = pixels[row + px];&#10;                    raw[cursor++] = (byte) ((argb &gt;&gt; 16) &amp; 0xFF);&#10;                    raw[cursor++] = (byte) ((argb &gt;&gt; 8) &amp; 0xFF);&#10;                    raw[cursor++] = (byte) (argb &amp; 0xFF);&#10;                    raw[cursor++] = (byte) ((argb &gt;&gt;&gt; 24) &amp; 0xFF);&#10;                }&#10;            }&#10;&#10;            Deflater deflater = new Deflater(9);&#10;            deflater.setInput(raw);&#10;            deflater.finish();&#10;            ByteArrayOutputStream compressed = new ByteArrayOutputStream();&#10;            byte[] buffer = new byte[8192];&#10;            while (!deflater.finished()) {&#10;                int read = deflater.deflate(buffer);&#10;                compressed.write(buffer, 0, read);&#10;            }&#10;            deflater.end();&#10;            chunk(out, &quot;IDAT&quot;, compressed.toByteArray());&#10;            chunk(out, &quot;IEND&quot;, new byte[0]);&#10;            return out.toByteArray();&#10;        }&#10;&#10;        private static void writeInt(byte[] target, int offset, int value) {&#10;            target[offset] = (byte) (value &gt;&gt;&gt; 24);&#10;            target[offset + 1] = (byte) (value &gt;&gt;&gt; 16);&#10;            target[offset + 2] = (byte) (value &gt;&gt;&gt; 8);&#10;            target[offset + 3] = (byte) value;&#10;        }&#10;&#10;        private static void chunk(ByteArrayOutputStream out, String type, byte[] data) {&#10;            byte[] length = new byte[4];&#10;            writeInt(length, 0, data.length);&#10;            out.write(length, 0, 4);&#10;            byte[] typeBytes = type.getBytes(StandardCharsets.US_ASCII);&#10;            out.write(typeBytes, 0, 4);&#10;            out.write(data, 0, data.length);&#10;            CRC32 crc = new CRC32();&#10;            crc.update(typeBytes);&#10;            crc.update(data);&#10;            byte[] crcBytes = new byte[4];&#10;            writeInt(crcBytes, 0, (int) crc.getValue());&#10;            out.write(crcBytes, 0, 4);&#10;        }&#10;    }&#10;&#10;    // =====================================================================&#10;&quot;&#10;not to contain:&#10;  [&quot;java.awt&quot;, &quot;javax.imageio&quot;, &quot;java.desktop&quot;]&#10;but found:&#10;  [&quot;java.awt&quot;, &quot;javax.imageio&quot;]&#10;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: 
+
+Expecting actual:
+  "﻿package com.amux.zeroflaw.cli;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.zip.CRC32;
+import java.util.zip.Deflater;
+
+/**
+ * Renders the 1920x1080 ZeroFlaw verification certificate as a PNG.
+ *
+ * <p>
+ * This renderer intentionally uses no {@code java.awt} or {@code javax.imageio}
+ * dependency so the CLI stays usable in headless and native-image builds. All
+ * layout constants below follow the AMUX white-theme architectural grid:
+ * symmetric 64px outer margins, 6px brand accent bar, 1px structural hairlines
+ * and semantic colour reserved strictly for security state.</p>
+ */
+public final class CertificatePng {
+
+    private CertificatePng() {
+    }
+
+    public static final int WIDTH = 1920;
+    public static final int HEIGHT = 1080;
+
+    // ---- AMUX brand + neutral surfaces (white theme) ----------------------
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final int SURFACE = 0xFFF4F6F9;
+    private static final int BORDER = 0xFFE2E8F0;
+    private static final int BRAND = 0xFF065FF0;
+    private static final int BRAND_LIGHT = 0xFF2F7CFF;
+    private static final int INK = 0xFF111214;
+    private static final int SLATE = 0xFF4B5563;
+    private static final int MUTED = 0xFF6B7280;
+
+    // ---- Semantic status colours (security + severity only) --------------
+    private static final int GREEN = 0xFF10B981;
+    private static final int RED = 0xFFE5484D;
+    private static final int AMBER = 0xFFD97706;
+    private static final int STEEL = 0xFF475569;
+    private static final int GREEN_TINT = 0xFFECFDF5;
+    private static final int RED_TINT = 0xFFFEF2F2;
+    private static final int AMBER_TINT = 0xFFFFFBEB;
+    private static final int STEEL_TINT = 0xFFF1F5F9;
+
+    // ---- Symmetric architectural margins ---------------------------------
+    private static final int MARGIN_X = 64;
+    private static final int MARGIN_Y = 64;
+    private static final int CONTENT_W = WIDTH - MARGIN_X * 2;
+    private static final int CONTENT_H = HEIGHT - MARGIN_Y * 2;
+
+    // ---- Vertical grid (baseline top-down, no overlaps) ------------------
+    private static final int HEADER_TOP = MARGIN_Y + 24;
+    private static final int HEADER_H = 96;
+    private static final int HERO_TOP = 250;
+    private static final int HERO_H = 280;
+    private static final int CARDS_TOP = 566;
+    private static final int CARDS_H = 246;
+    private static final int FOOTER_TOP = 848;
+    private static final int FOOTER_H = 104;
+
+    public static byte[] generate(ZeroFlawCli.ScanResult result, String sha256Hex) {
+        Canvas canvas = new Canvas(WIDTH, HEIGHT);
+        canvas.background(WHITE);
+        canvas.rectangle(0, 0, WIDTH, 6, BRAND);
+
+        boolean clean = result.findings().isEmpty();
+        int score = ZeroFlawCli.score(result.findings().size());
+        String grade = ZeroFlawCli.grade(score);
+
+        drawHeader(canvas, result);
+        drawHero(canvas, result, clean, score, grade);
+        drawExecutiveSummaryCard(canvas, result, clean);
+        drawSeverityCard(canvas, result);
+        drawFooter(canvas, sha256Hex);
+
+        return canvas.png();
+    }
+
+    // ---------------------------------------------------------------------
+    // Header row: shield icon, brand block, right metadata box
+    // ---------------------------------------------------------------------
+    private static void drawHeader(Canvas canvas, ZeroFlawCli.ScanResult result) {
+        int iconSize = 56;
+        int iconLeft = MARGIN_X + 8;
+        int iconTop = HEADER_TOP + (HEADER_H - iconSize) / 2;
+        drawShield(canvas, iconLeft, iconTop, iconSize, BRAND);
+
+        int textX = iconLeft + iconSize + 18;
+        canvas.text("space-grotesk", 38, textX, HEADER_TOP + 44, INK, "ZeroFlaw by AMUX");
+        canvas.text("plus-jakarta-sans", 13, textX, HEADER_TOP + 72, SLATE,
+                "OFFICIAL SQL INJECTION SECURITY CERTIFICATE");
+
+        // Right-side metadata box (REPORT ID / GENERATED AT / BRANCH).
+        int boxW = 380;
+        int boxH = 88;
+        int boxX = WIDTH - MARGIN_X - boxW;
+        int boxY = HEADER_TOP + (HEADER_H - boxH) / 2;
+        canvas.roundedRect(boxX, boxY, boxW, boxH, 10, SURFACE, BORDER, 1);
+        canvas.text("plus-jakarta-sans", 9, boxX + 18, boxY + 22, MUTED, "REPORT ID");
+        canvas.text("space-grotesk", 12, boxX + 18, boxY + 37, INK, ZeroFlawCli.auditId(result));
+        canvas.text("plus-jakarta-sans", 9, boxX + 18, boxY + 56, MUTED, "GENERATED AT (UTC)");
+        canvas.text("space-grotesk", 11, boxX + 18, boxY + 70, INK, utc(result));
+        canvas.text("plus-jakarta-sans", 9, boxX + 252, boxY + 56, MUTED, "BRANCH");
+        canvas.textFitted("space-grotesk", 11, boxX + 252, boxY + 70, INK,
+                result.branch() == null || result.branch().isBlank() ? "unknown" : result.branch(), 110);
+
+        canvas.line(MARGIN_X, HERO_TOP - 14, WIDTH - MARGIN_X, HERO_TOP - 14, BORDER, 1);
+    }
+
+    // ---------------------------------------------------------------------
+    // Hero status + metrics card
+    // ---------------------------------------------------------------------
+    private static void drawHero(Canvas canvas, ZeroFlawCli.ScanResult result,
+            boolean clean, int score, String grade) {
+        int x = MARGIN_X;
+        int y = HERO_TOP;
+        canvas.roundedRect(x, y, CONTENT_W, HERO_H, 16, WHITE, BORDER, 1);
+        canvas.rectangle(x, y, CONTENT_W, 4, BRAND);
+
+        // Status pill â€” first element of the card, clear of every metric.
+        String status = clean ? "VERIFIED ZERO SQL INJECTION VULNERABILITIES"
+                : "VULNERABLE - ACTION REQUIRED";
+        int statusColor = clean ? GREEN : RED;
+        int pillH = 40;
+        int pillW = pillWidth(status);
+        canvas.roundedRect(x + 32, y + 28, pillW, pillH, 20, statusColor, null, 0);
+        canvas.textCentered("space-grotesk", 14, x + 32, y + 28, pillW, pillH, WHITE, status);
+
+        // 4-column metric grid, separated by 1px hairlines.
+        int gridTop = y + 84;
+        int gridBottom = y + HERO_H - 28;
+        int innerX = x + 32;
+        int innerW = CONTENT_W - 64;
+        int colW = innerW / 4;
+        for (int i = 1; i < 4; i++) {
+            int dividerX = innerX + colW * i;
+            canvas.line(dividerX, gridTop + 6, dividerX, gridBottom, BORDER, 1);
+        }
+
+        // Col 1 â€” SECURITY SCORE
+        int c1 = innerX;
+        canvas.text("plus-jakarta-sans", 11, c1 + 18, gridTop + 20, MUTED, "SECURITY SCORE");
+        canvas.text("space-grotesk", 54, c1 + 18, gridTop + 78, INK, Integer.toString(score));
+        canvas.text("plus-jakarta-sans", 14, c1 + 18, gridTop + 106, SLATE,
+                score + " / 100 \u00B7 Grade " + grade);
+
+        // Col 2 â€” REPOSITORY
+        int c2 = innerX + colW + 18;
+        canvas.text("plus-jakarta-sans", 11, c2, gridTop + 20, MUTED, "REPOSITORY");
+        canvas.textFitted("space-grotesk", 26, c2, gridTop + 62, INK,
+                repoLabel(result), colW - 40);
+        canvas.text("plus-jakarta-sans", 13, c2, gridTop + 88, SLATE,
+                "Branch: " + (result.branch() == null || result.branch().isBlank() ? "unknown" : result.branch()));
+
+        // Col 3 â€” FILES SCANNED
+        int c3 = innerX + colW * 2 + 18;
+        canvas.text("plus-jakarta-sans", 11, c3, gridTop + 20, MUTED, "FILES SCANNED");
+        canvas.text("space-grotesk", 44, c3, gridTop + 76, INK,
+                Integer.toString(result.scannedFilesCount()));
+        canvas.text("plus-jakarta-sans", 13, c3, gridTop + 100, SLATE, "Source files analyzed");
+
+        // Col 4 â€” ENGINE
+        int c4 = innerX + colW * 3 + 18;
+        canvas.text("plus-jakarta-sans", 11, c4, gridTop + 20, MUTED, "ENGINE");
+        canvas.textFitted("space-grotesk", 26, c4, gridTop + 62, INK, "7-Language", colW - 40);
+        canvas.text("plus-jakarta-sans", 13, c4, gridTop + 88, SLATE, "AST + taint analysis");
+    }
+
+    // ---------------------------------------------------------------------
+    // Executive summary card (left)
+    // ---------------------------------------------------------------------
+    private static void drawExecutiveSummaryCard(Canvas canvas, ZeroFlawCli.ScanResult result, boolean clean) {
+        int x = MARGIN_X;
+        int y = CARDS_TOP;
+        int w = 1040;
+        canvas.roundedRect(x, y, w, CARDS_H, 16, WHITE, BORDER, 1);
+        canvas.line(x + 32, y + 46, x + 96, y + 46, BRAND, 3);
+        canvas.text("space-grotesk", 14, x + 32, y + 78, INK, "EXECUTIVE SUMMARY");
+
+        String summary = clean
+                ? "No SQL injection vulnerabilities were detected in the scanned source."
+                : result.findings().size() + " SQL injection finding(s) require remediation.";
+        canvas.text("plus-jakarta-sans", 14, x + 32, y + 108, SLATE, summary);
+
+        // Inner notice box with blue lock icon.
+        int noticeX = x + 32;
+        int noticeY = y + 130;
+        int noticeW = w - 64;
+        int noticeH = 84;
+        canvas.roundedRect(noticeX, noticeY, noticeW, noticeH, 10, SURFACE, BORDER, 1);
+        drawLock(canvas, noticeX + 22, noticeY + 30, BRAND);
+        canvas.text("plus-jakarta-sans", 12, noticeX + 64, noticeY + 30, INK,
+                "LOCAL CLI AUDIT \u00B7 ZERO CODE RETENTION");
+        String note = "Source code and snippets remain local; only anonymized finding metadata may be synced.";
+        canvas.text("plus-jakarta-sans", 12, noticeX + 64, noticeY + 54, SLATE, note);
+    }
+
+    // ---------------------------------------------------------------------
+    // Severity summary card (right)
+    // ---------------------------------------------------------------------
+    private static void drawSeverityCard(Canvas canvas, ZeroFlawCli.ScanResult result) {
+        int x = MARGIN_X + 1040 + 28;
+        int y = CARDS_TOP;
+        int w = WIDTH - MARGIN_X - x;
+        canvas.roundedRect(x, y, w, CARDS_H, 16, WHITE, BORDER, 1);
+        canvas.line(x + 32, y + 46, x + 96, y + 46, BRAND, 3);
+        canvas.text("space-grotesk", 14, x + 32, y + 78, INK, "SEVERITY SUMMARY");
+
+        String[] levels = {"HIGH", "MEDIUM", "LOW", "INFO"};
+        int[] colors = {RED, AMBER, BRAND, STEEL};
+        int innerX = x + 32;
+        int innerW = w - 64;
+        int gap = 14;
+        int pillW = (innerW - gap * 3) / 4;
+        int pillY = y + 106;
+        int pillH = 34;
+        for (int i = 0; i < levels.length; i++) {
+            String level = levels[i];
+            long count = result.findings().stream()
+                    .filter(finding -> level.equalsIgnoreCase(finding.severity())).count();
+            int px = innerX + i * (pillW + gap);
+            canvas.roundedRect(px, pillY, pillW, pillH, 17, colors[i], null, 0);
+            canvas.textCentered("space-grotesk", 12, px, pillY, pillW, pillH, WHITE, level);
+            canvas.textCentered("space-grotesk", 34, px, pillY + 46, pillW, 44, INK,
+                    Long.toString(count));
+        }
+        canvas.text("plus-jakarta-sans", 11, x + 32, y + CARDS_H - 24, MUTED,
+                "Findings grouped by verified severity");
+    }
+
+    // ---------------------------------------------------------------------
+    // Footer: hash box + verification seal
+    // ---------------------------------------------------------------------
+    private static void drawFooter(Canvas canvas, String sha256Hex) {
+        int y = FOOTER_TOP;
+        int hashX = MARGIN_X;
+        int hashW = 700;
+        canvas.roundedRect(hashX, y, hashW, FOOTER_H, 12, SURFACE, BORDER, 1);
+        drawKey(canvas, hashX + 18, y + 30, BRAND);
+        canvas.text("plus-jakarta-sans", 10, hashX + 48, y + 32, MUTED, "SHA-256 VERIFICATION HASH");
+        String hash = sha256Hex == null ? "" : sha256Hex;
+        canvas.textFitted("space-grotesk", 13, hashX + 48, y + 58, INK, hash, hashW - 80);
+        canvas.text("plus-jakarta-sans", 10, hashX + 48, y + 80, SLATE,
+                "Fingerprint covers the exact local scan result.");
+
+        drawSeal(canvas, WIDTH - MARGIN_X - 64, y + FOOTER_H / 2, 52);
+
+        canvas.line(MARGIN_X, FOOTER_TOP - 16, WIDTH - MARGIN_X, FOOTER_TOP - 16, BORDER, 1);
+        canvas.text("plus-jakarta-sans", 10, MARGIN_X, HEIGHT - 28, MUTED,
+                "ZeroFlaw by AMUX \u00B7 amux.in \u00B7 Confidential client delivery");
+        canvas.textRight("plus-jakarta-sans", 10, WIDTH - MARGIN_X, HEIGHT - 28, MUTED,
+                "VERIFIED BY AMUX");
+    }
+
+    // ---------------------------------------------------------------------
+    // Decorative vector elements
+    // ---------------------------------------------------------------------
+    private static void drawShield(Canvas canvas, int x, int y, int size, int color) {
+        float s = size / 38f;
+        float cx = x + size / 2f;
+        float top = y + 2 * s;
+        float bottom = y + size;
+        List<float[]> left = new ArrayList<>();
+        List<float[]> right = new ArrayList<>();
+        left.add(new float[]{cx - 16 * s, top});
+        left.add(new float[]{cx - 18 * s, y + 12 * s});
+        left.add(new float[]{cx - 12 * s, y + 27 * s});
+        left.add(new float[]{cx, bottom});
+        right.add(new float[]{cx + 16 * s, top});
+        right.add(new float[]{cx + 18 * s, y + 12 * s});
+        right.add(new float[]{cx + 12 * s, y + 27 * s});
+        right.add(new float[]{cx, bottom});
+        List<float[]> poly = new ArrayList<>();
+        poly.addAll(left);
+        for (int i = right.size() - 1; i >= 0; i--) {
+            poly.add(right.get(i));
+        }
+        canvas.fillPolygon(poly, color);
+        // Checkmark.
+        canvas.line((int) (cx - 8 * s), (int) (y + 19 * s), (int) (cx - 2 * s), (int) (y + 25 * s), WHITE, 3);
+        canvas.line((int) (cx - 2 * s), (int) (y + 25 * s), (int) (cx + 9 * s), (int) (y + 13 * s), WHITE, 3);
+    }
+
+    private static void drawLock(Canvas canvas, int x, int y, int color) {
+        canvas.roundedRect(x, y + 8, 18, 14, 3, color, null, 0);
+        canvas.strokeArc(x + 4, y, 10, 12, color, 2);
+        canvas.roundedRect(x + 7, y + 13, 4, 5, 2, WHITE, null, 0);
+    }
+
+    private static void drawKey(Canvas canvas, int x, int y, int color) {
+        canvas.strokeCircle(x, y, 6, color, 2);
+        canvas.line(x + 6, y, x + 20, y, color, 2);
+        canvas.line(x + 15, y, x + 15, y + 5, color, 2);
+        canvas.line(x + 19, y, x + 19, y + 4, color, 2);
+    }
+
+    private static void drawSeal(Canvas canvas, int cx, int cy, int radius) {
+        canvas.strokeCircle(cx, cy, radius, BRAND, 3);
+        canvas.strokeCircle(cx, cy, radius - 7, BORDER, 2);
+        canvas.textCenteredAt("space-grotesk", 12, cx, cy - 10, INK, "VERIFIED");
+        canvas.textCenteredAt("space-grotesk", 12, cx, cy + 8, BRAND, "AMUX");
+    }
+
+    // ---------------------------------------------------------------------
+    // Small layout / data helpers
+    // ---------------------------------------------------------------------
+    private static String utc(ZeroFlawCli.ScanResult result) {
+        return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss 'UTC'")
+                .withZone(java.time.ZoneOffset.UTC)
+                .format(result.scannedAt());
+    }
+
+    private static String repoLabel(ZeroFlawCli.ScanResult result) {
+        String name = result.repoName();
+        return name == null || name.isBlank() ? "local-project" : name;
+    }
+
+    private static int pillWidth(String status) {
+        return 32 + (int) Math.ceil(status.length() * 8.2f) + 32;
+    }
+
+    // =====================================================================
+    // Pixel canvas + bitmap font (no java.awt / javax.imageio dependency)
+    // =====================================================================
+    private static final class Canvas {
+
+        private final int width;
+        private final int height;
+        private final int[] pixels;
+
+        Canvas(int width, int height) {
+            this.width = width;
+            this.height = height;
+            this.pixels = new int[width * height];
+        }
+
+        void background(int color) {
+            java.util.Arrays.fill(pixels, color);
+        }
+
+        void rectangle(int x, int y, int w, int h, int color) {
+            int x0 = Math.max(0, x);
+            int y0 = Math.max(0, y);
+            int x1 = Math.min(width, x + w);
+            int y1 = Math.min(height, y + h);
+            for (int py = y0; py < y1; py++) {
+                int row = py * width;
+                for (int px = x0; px < x1; px++) {
+                    pixels[row + px] = color;
+                }
+            }
+        }
+
+        void roundedRect(int x, int y, int w, int h, int radius, Integer fill, Integer stroke, int strokeWidth) {
+            int r = Math.min(radius, Math.min(w, h) / 2);
+            for (int py = y; py < y + h; py++) {
+                for (int px = x; px < x + w; px++) {
+                    if (px < 0 || py < 0 || px >= width || py >= height) {
+                        continue;
+                    }
+                    boolean inside = insideRounded(px, py, x, y, w, h, r);
+                    if (inside && fill != null) {
+                        blend(px, py, fill, 1f);
+                    } else if (!inside && stroke != null) {
+                        // Anti-aliased stroke just outside the fill boundary.
+                        boolean near = insideRounded(px, py, x - strokeWidth, y - strokeWidth,
+                                w + strokeWidth * 2, h + strokeWidth * 2, r + strokeWidth);
+                        if (near) {
+                            blend(px, py, stroke, 1f);
+                        }
+                    }
+                }
+            }
+        }
+
+        private boolean insideRounded(int px, int py, int x, int y, int w, int h, int r) {
+            if (px < x || py < y || px >= x + w || py >= y + h) {
+                return false;
+            }
+            int cx;
+            int cy;
+            int cxp = px;
+            int cyp = py;
+            if (cxp < x + r) {
+                cx = x + r;
+            } else if (cxp >= x + w - r) {
+                cx = x + w - r - 1;
+            } else {
+                cx = cxp;
+            }
+            if (cyp < y + r) {
+                cy = y + r;
+            } else if (cyp >= y + h - r) {
+                cy = y + h - r - 1;
+            } else {
+                cy = cyp;
+            }
+            int dx = cxp - cx;
+            int dy = cyp - cy;
+            return dx * dx + dy * dy <= r * r;
+        }
+
+        void line(int x1, int y1, int x2, int y2, int color, int thickness) {
+            int dx = Math.abs(x2 - x1);
+            int dy = Math.abs(y2 - y1);
+            int steps = Math.max(dx, dy);
+            if (steps == 0) {
+                plotSquare(x1, y1, thickness, color);
+                return;
+            }
+            for (int i = 0; i <= steps; i++) {
+                float t = i / (float) steps;
+                int px = Math.round(x1 + (x2 - x1) * t);
+                int py = Math.round(y1 + (y2 - y1) * t);
+                plotSquare(px, py, thickness, color);
+            }
+        }
+
+        private void plotSquare(int cx, int cy, int thickness, int color) {
+            int half = thickness / 2;
+            int start = half;
+            int end = thickness - half - 1;
+            for (int dy = -start; dy <= end; dy++) {
+                for (int dx = -start; dx <= end; dx++) {
+                    int px = cx + dx;
+                    int py = cy + dy;
+                    if (px < 0 || py < 0 || px >= width || py >= height) {
+                        continue;
+                    }
+                    pixels[py * width + px] = color;
+                }
+            }
+        }
+
+        void strokeCircle(int cx, int cy, int radius, int color, int thickness) {
+            int outer = radius + thickness / 2;
+            int inner = radius - thickness / 2;
+            for (int py = cy - outer; py <= cy + outer; py++) {
+                for (int px = cx - outer; px <= cx + outer; px++) {
+                    if (px < 0 || py < 0 || px >= width || py >= height) {
+                        continue;
+                    }
+                    double dist = Math.hypot(px - cx, py - cy);
+                    if (dist <= outer && dist >= inner) {
+                        blend(px, py, color, 1f);
+                    }
+                }
+            }
+        }
+
+        void strokeArc(int x, int y, int w, int h, int color, int thickness) {
+            // Draw the top half of an ellipse as a lock shackle.
+            int cx = x + w / 2;
+            int cy = y + h;
+            int rx = w / 2;
+            int ry = h;
+            for (int angle = 0; angle <= 180; angle++) {
+                double rad = Math.toRadians(angle);
+                int px = cx + (int) Math.round(rx * Math.cos(rad));
+                int py = cy - (int) Math.round(ry * Math.sin(rad));
+                plotSquare(px, py, thickness, color);
+            }
+        }
+
+        void fillPolygon(List<float[]> points, int color) {
+            float minY = Float.MAX_VALUE;
+            float maxY = -Float.MAX_VALUE;
+            for (float[] p : points) {
+                minY = Math.min(minY, p[1]);
+                maxY = Math.max(maxY, p[1]);
+            }
+            int yStart = Math.max(0, (int) Math.floor(minY));
+            int yEnd = Math.min(height - 1, (int) Math.ceil(maxY));
+            for (int py = yStart; py <= yEnd; py++) {
+                float scanY = py + 0.5f;
+                List<Float> xs = new ArrayList<>();
+                for (int i = 0; i < points.size(); i++) {
+                    float[] a = points.get(i);
+                    float[] b = points.get((i + 1) % points.size());
+                    if ((a[1] <= scanY && b[1] > scanY) || (b[1] <= scanY && a[1] > scanY)) {
+                        float t = (scanY - a[1]) / (b[1] - a[1]);
+                        xs.add(a[0] + t * (b[0] - a[0]));
+                    }
+                }
+                xs.sort(Float::compare);
+                for (int i = 0; i + 1 < xs.size(); i += 2) {
+                    int x0 = Math.max(0, (int) Math.ceil(xs.get(i)));
+                    int x1 = Math.min(width - 1, (int) Math.floor(xs.get(i + 1)));
+                    for (int px = x0; px <= x1; px++) {
+                        pixels[py * width + px] = color;
+                    }
+                }
+            }
+        }
+
+        private void blend(int px, int py, int color, float alpha) {
+            if (alpha >= 1f) {
+                pixels[py * width + px] = color;
+                return;
+            }
+            int dst = pixels[py * width + px];
+            int dr = (dst >> 16) & 0xFF;
+            int dg = (dst >> 8) & 0xFF;
+            int db = dst & 0xFF;
+            int sr = (color >> 16) & 0xFF;
+            int sg = (color >> 8) & 0xFF;
+            int sb = color & 0xFF;
+            int r = (int) (dr + (sr - dr) * alpha);
+            int g = (int) (dg + (sg - dg) * alpha);
+            int b = (int) (db + (sb - db) * alpha);
+            pixels[py * width + px] = 0xFF000000 | (r << 16) | (g << 8) | b;
+        }
+
+        // ---- Text --------------------------------------------------------
+        void text(String font, float size, int x, int baseline, int color, String value) {
+            BitmapFont draw = BitmapFont.forFont(font);
+            draw.draw(this, value, x, baseline, size, color);
+        }
+
+        void textCentered(String font, float size, int x, int y, int w, int h, int color, String value) {
+            BitmapFont draw = BitmapFont.forFont(font);
+            float textWidth = draw.measure(value, size);
+            int tx = x + (int) Math.round((w - textWidth) / 2f);
+            int baseline = y + (int) Math.round((h + draw.capHeight(size)) / 2f);
+            draw.draw(this, value, tx, baseline, size, color);
+        }
+
+        void textCenteredOffset(String font, float size, int cx, int y, int w, int h,
+                int color, String value, int baselineOffset) {
+            BitmapFont draw = BitmapFont.forFont(font);
+            float textWidth = draw.measure(value, size);
+            int tx = cx + (int) Math.round((w - textWidth) / 2f);
+            int baseline = y + (int) Math.round((h + draw.capHeight(size)) / 2f) + baselineOffset;
+            draw.draw(this, value, tx, baseline, size, color);
+        }
+
+        void textCenteredAt(String font, float size, int cx, int baseline, int color, String value) {
+            BitmapFont draw = BitmapFont.forFont(font);
+            float textWidth = draw.measure(value, size);
+            draw.draw(this, value, cx - (int) Math.round(textWidth / 2f), baseline, size, color);
+        }
+
+        void textRight(String font, float size, int rightX, int baseline, int color, String value) {
+            BitmapFont draw = BitmapFont.forFont(font);
+            float textWidth = draw.measure(value, size);
+            draw.draw(this, value, rightX - (int) Math.round(textWidth), baseline, size, color);
+        }
+
+        void textFitted(String font, float size, int x, int baseline, int color,
+                String value, int maxWidth) {
+            BitmapFont draw = BitmapFont.forFont(font);
+            String safe = value == null ? "" : value;
+            float fitted = size;
+            while (fitted > 6 && draw.measure(safe, fitted) > maxWidth) {
+                fitted -= 0.5f;
+            }
+            if (draw.measure(safe, fitted) > maxWidth) {
+                String ellipsis = "...";
+                int end = safe.length();
+                while (end > 0 && draw.measure(safe.substring(0, end) + ellipsis, fitted) > maxWidth) {
+                    end--;
+                }
+                safe = end == 0 && draw.measure(ellipsis, fitted) > maxWidth
+                        ? "" : safe.substring(0, end) + ellipsis;
+            }
+            draw.draw(this, safe, x, baseline, fitted, color);
+        }
+
+        // ---- PNG encoding -------------------------------------------------
+        byte[] png() {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            out.write(new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'}, 0, 8);
+
+            byte[] ihdr = new byte[13];
+            writeInt(ihdr, 0, width);
+            writeInt(ihdr, 4, height);
+            ihdr[8] = 8;   // bit depth
+            ihdr[9] = 6;   // RGBA
+            ihdr[10] = 0;  // deflate
+            ihdr[11] = 0;  // adaptive filtering
+            ihdr[12] = 0;  // no interlace
+            chunk(out, "IHDR", ihdr);
+
+            int rowBytes = width * 4;
+            byte[] raw = new byte[(rowBytes + 1) * height];
+            int cursor = 0;
+            for (int py = 0; py < height; py++) {
+                raw[cursor++] = 0; // filter type None
+                int row = py * width;
+                for (int px = 0; px < width; px++) {
+                    int argb = pixels[row + px];
+                    raw[cursor++] = (byte) ((argb >> 16) & 0xFF);
+                    raw[cursor++] = (byte) ((argb >> 8) & 0xFF);
+                    raw[cursor++] = (byte) (argb & 0xFF);
+                    raw[cursor++] = (byte) ((argb >>> 24) & 0xFF);
+                }
+            }
+
+            Deflater deflater = new Deflater(9);
+            deflater.setInput(raw);
+            deflater.finish();
+            ByteArrayOutputStream compressed = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            while (!deflater.finished()) {
+                int read = deflater.deflate(buffer);
+                compressed.write(buffer, 0, read);
+            }
+            deflater.end();
+            chunk(out, "IDAT", compressed.toByteArray());
+            chunk(out, "IEND", new byte[0]);
+            return out.toByteArray();
+        }
+
+        private static void writeInt(byte[] target, int offset, int value) {
+            target[offset] = (byte) (value >>> 24);
+            target[offset + 1] = (byte) (value >>> 16);
+            target[offset + 2] = (byte) (value >>> 8);
+            target[offset + 3] = (byte) value;
+        }
+
+        private static void chunk(ByteArrayOutputStream out, String type, byte[] data) {
+            byte[] length = new byte[4];
+            writeInt(length, 0, data.length);
+            out.write(length, 0, 4);
+            byte[] typeBytes = type.getBytes(StandardCharsets.US_ASCII);
+            out.write(typeBytes, 0, 4);
+            out.write(data, 0, data.length);
+            CRC32 crc = new CRC32();
+            crc.update(typeBytes);
+            crc.update(data);
+            byte[] crcBytes = new byte[4];
+            writeInt(crcBytes, 0, (int) crc.getValue());
+            out.write(crcBytes, 0, 4);
+        }
+    }
+
+    // =====================================================================
+"
+not to contain:
+  ["java.awt", "javax.imageio", "java.desktop"]
+but found:
+  ["java.awt", "javax.imageio"]
+
+	at com.amux.zeroflaw.cli.ZeroFlawCliTest.cliExportersContainNoDesktopOrAwtDependencies(ZeroFlawCliTest.java:239)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+  </testcase>
+  <testcase name="pdfIsTheDefaultAndHtmlFormatIsNoLongerAccepted" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.082">
+    <system-out><![CDATA[&amp#27;[32mReport saved: &amp#27;[0mC:\Users\Lenovo\AppData\Local\Temp\junit-17691043820701124466\default-report\default.pdf
+]]></system-out>
+  </testcase>
+  <testcase name="certificateRunsFreshScanWhenNoCacheExists" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.298">
+    <error message="Unresolved compilation problem: &#10;" type="java.lang.Error"><![CDATA[java.lang.Error: 
+Unresolved compilation problem: 
+
+	at com.amux.zeroflaw.cli.CertificatePng.generate(CertificatePng.java:65)
+	at com.amux.zeroflaw.cli.ZeroFlawCli$Certificate.call(ZeroFlawCli.java:353)
+	at com.amux.zeroflaw.cli.ZeroFlawCli$Certificate.call(ZeroFlawCli.java:1)
+	at picocli.CommandLine.executeUserObject(CommandLine.java:2045)
+	at picocli.CommandLine.access$1500(CommandLine.java:148)
+	at picocli.CommandLine$RunLast.executeUserObjectOfLastSubcommandWithSameParent(CommandLine.java:2465)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2457)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2419)
+	at picocli.CommandLine$AbstractParseResultHandler.execute(CommandLine.java:2277)
+	at picocli.CommandLine$RunLast.execute(CommandLine.java:2421)
+	at picocli.CommandLine.execute(CommandLine.java:2174)
+	at com.amux.zeroflaw.cli.ZeroFlawCliTest.certificateRunsFreshScanWhenNoCacheExists(ZeroFlawCliTest.java:225)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></error>
+    <system-out><![CDATA[[ZeroFlaw by AMUX] Discovered 1 source files. Starting local AST & taint analysis...
+/ [####################] 100% [1/1] | 0.0s | Findings: 0 | Scanning: safe.js
+[ZeroFlaw by AMUX] Scan complete: 1 files analyzed in 0.0s.
++-- ZeroFlaw Security Scan by AMUX ----------------------------------+
+Tool       : ZeroFlaw CLI by AMUX
+Repository : (none)
+Branch     : unknown
+Scanned    : 1 files (0.0s)
+Findings   : 0 issues
+Score      : 100/100 (Grade A+)
++----------------------------------------------------------------------+
+[PASS] Zero SQL Injection vulnerabilities detected. Verified by ZeroFlaw (AMUX).
++----------------------------------------------------------------------+
+&amp#27;[33mLocal-only scan; connect a repository to sync metadata.&amp#27;[0m
+]]></system-out>
+  </testcase>
+  <testcase name="certificateRefusesCachedVulnerableScanWithoutWritingPng" classname="com.amux.zeroflaw.cli.ZeroFlawCliTest" time="0.023">
+    <system-out><![CDATA[Certificate not issued: found 1 SQL injection vulnerability(ies).
+zeroflaw certificate requires 0 SQL injection vulnerabilities. Fix all issues and re-run 'zeroflaw scan' before issuing a certificate.
 ]]></system-out>
   </testcase>
 </testsuite>

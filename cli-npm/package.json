@@ -1,17 +1,17 @@
 {
   "name": "zeroflaw",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "description": "Local-first SQL injection scanner CLI",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Rajvenkadam/zeroflaw.git"
+    "url": "git+https://github.com/Rajvenkadam/zeroflaw.git"
   },
   "engines": {
     "node": ">=18"
   },
   "bin": {
-    "zeroflaw": "./bin/zeroflaw.js"
+    "zeroflaw": "bin/zeroflaw.js"
   },
   "files": [
     "bin"

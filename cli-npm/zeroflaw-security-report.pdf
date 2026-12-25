@@ -1,0 +1,107 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R ] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 3661 >>
+stream
+0.114 0.306 0.847 rg 0.0 770.0 595.0 72.0 re f
+BT /F2 18.0 Tf 1 1 1 rg 42.0 808.0 Td (ZeroFlaw Security Audit Report) Tj ET
+BT /F1 9.0 Tf 1 1 1 rg 42.0 787.0 Td (EXECUTIVE SECURITY AUDIT) Tj ET
+BT /F2 12.0 Tf 0.114 0.306 0.847 rg 42.0 750.0 Td (Executive Summary) Tj ET
+0.76 0.79 0.84 RG 42.0 737.0 m 553.0 737.0 l S
+0.95 0.96 0.98 rg 42.0 690.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 42.0 690.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 50.0 714.0 Td (REPOSITORY NAME) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 50.0 702.0 Td (RAJVENKADAM/zeroflaw-core) Tj ET
+0.95 0.96 0.98 rg 297.5 690.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 297.5 690.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 305.5 714.0 Td (BRANCH) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 305.5 702.0 Td (main) Tj ET
+0.95 0.96 0.98 rg 42.0 650.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 42.0 650.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 50.0 674.0 Td (SCAN TIMESTAMP) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 50.0 662.0 Td (2026-12-25T12:51:54.946624600Z) Tj ET
+0.95 0.96 0.98 rg 297.5 650.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 297.5 650.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 305.5 674.0 Td (FILES SCANNED) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 305.5 662.0 Td (1) Tj ET
+0.95 0.96 0.98 rg 42.0 610.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 42.0 610.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 50.0 634.0 Td (SECURITY SCORE & GRADE) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 50.0 622.0 Td (100/100 \(A\)) Tj ET
+0.95 0.96 0.98 rg 297.5 610.0 255.5 34.0 re f
+0.76 0.79 0.84 RG 297.5 610.0 255.5 34.0 re S
+BT /F2 7.0 Tf 0.28 0.30 0.34 rg 305.5 634.0 Td (TOTAL FINDINGS) Tj ET
+BT /F3 9.0 Tf 0.08 0.09 0.12 rg 305.5 622.0 Td (0) Tj ET
+BT /F2 12.0 Tf 0.114 0.306 0.847 rg 42.0 600.0 Td (Severity Summary) Tj ET
+0.76 0.79 0.84 RG 42.0 587.0 m 553.0 587.0 l S
+0.114 0.306 0.847 rg 42.0 550.0 102.2 24.0 re f
+1 1 1 RG 42.0 550.0 102.2 24.0 re S
+BT /F2 8.0 Tf 1 1 1 rg 49.0 559.0 Td (Severity) Tj ET
+0.95 0.96 0.98 rg 42.0 526.0 102.2 24.0 re f
+0.76 0.79 0.84 RG 42.0 526.0 102.2 24.0 re S
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 49.0 535.0 Td (Count) Tj ET
+0.114 0.306 0.847 rg 144.2 550.0 102.2 24.0 re f
+1 1 1 RG 144.2 550.0 102.2 24.0 re S
+BT /F2 8.0 Tf 1 1 1 rg 151.2 559.0 Td (HIGH) Tj ET
+0.95 0.96 0.98 rg 144.2 526.0 102.2 24.0 re f
+0.76 0.79 0.84 RG 144.2 526.0 102.2 24.0 re S
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 151.2 535.0 Td (0) Tj ET
+0.114 0.306 0.847 rg 246.4 550.0 102.2 24.0 re f
+1 1 1 RG 246.4 550.0 102.2 24.0 re S
+BT /F2 8.0 Tf 1 1 1 rg 253.4 559.0 Td (MEDIUM) Tj ET
+0.95 0.96 0.98 rg 246.4 526.0 102.2 24.0 re f
+0.76 0.79 0.84 RG 246.4 526.0 102.2 24.0 re S
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 253.4 535.0 Td (0) Tj ET
+0.114 0.306 0.847 rg 348.59998 550.0 102.2 24.0 re f
+1 1 1 RG 348.59998 550.0 102.2 24.0 re S
+BT /F2 8.0 Tf 1 1 1 rg 355.59998 559.0 Td (LOW) Tj ET
+0.95 0.96 0.98 rg 348.59998 526.0 102.2 24.0 re f
+0.76 0.79 0.84 RG 348.59998 526.0 102.2 24.0 re S
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 355.59998 535.0 Td (0) Tj ET
+0.114 0.306 0.847 rg 450.8 550.0 102.2 24.0 re f
+1 1 1 RG 450.8 550.0 102.2 24.0 re S
+BT /F2 8.0 Tf 1 1 1 rg 457.8 559.0 Td (TOTAL) Tj ET
+0.95 0.96 0.98 rg 450.8 526.0 102.2 24.0 re f
+0.76 0.79 0.84 RG 450.8 526.0 102.2 24.0 re S
+BT /F1 9.0 Tf 0.08 0.09 0.12 rg 457.8 535.0 Td (0) Tj ET
+BT /F2 12.0 Tf 0.114 0.306 0.847 rg 42.0 514.0 Td (Detailed Findings) Tj ET
+0.76 0.79 0.84 RG 42.0 501.0 m 553.0 501.0 l S
+BT /F1 10.0 Tf 0.08 0.09 0.12 rg 42.0 488.0 Td (No findings were reported.) Tj ET
+0.76 0.79 0.84 RG 42.0 40.0 m 553.0 40.0 l S
+BT /F1 7.0 Tf 0.28 0.30 0.34 rg 42.0 26.0 Td (ZeroFlaw Local Security Audit) Tj ET
+BT /F1 7.0 Tf 0.28 0.30 0.34 rg 511.0 26.0 Td (Page 1) Tj ET
+
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000116 00000 n 
+0000000213 00000 n 
+0000000315 00000 n 
+0000000410 00000 n 
+0000000556 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+4269
+%%EOF
