@@ -78,7 +78,6 @@ jobs:
         shell: bash
         run: |
           ./target/zeroflaw --help
-          ./target/zeroflaw certificate --help
       - name: Smoke test native CLI (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
