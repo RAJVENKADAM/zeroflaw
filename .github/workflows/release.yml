@@ -21,7 +21,7 @@ jobs:
             binary: zeroflaw-linux-x64
             archive: zeroflaw-linux-x64.tar.gz
             executable: target/zeroflaw
-          - runner: macos-14
+          - runner: macos-15
             binary: zeroflaw-macos-arm64
             archive: zeroflaw-macos-arm64.tar.gz
             executable: target/zeroflaw
