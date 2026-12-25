@@ -72,7 +72,33 @@ class ZeroFlawCliTest {
     }
 
     @Test
-    void exportsCachedReportAsMarkdownHtmlAndPdf() throws Exception {
+    void excludesTestFixturesFromProjectScanButAllowsExplicitFileScan() throws Exception {
+        Path project = Files.createDirectory(temporary.resolve("test-file-filter"));
+        Path production = project.resolve("src/main/controller.js");
+        Path testFixture = project.resolve("src/test/controller.test.js");
+        Files.createDirectories(production.getParent());
+        Files.createDirectories(testFixture.getParent());
+        Files.writeString(production, "db.query(\"SELECT * FROM users WHERE id = ?\", [id]);\n");
+        Files.writeString(testFixture, """
+                const sql = "SELECT * FROM users WHERE id = " + userId;
+                db.query(sql);
+                """);
+
+        int projectExitCode = new CommandLine(new ZeroFlawCli()).execute("scan", project.toString());
+
+        assertThat(projectExitCode).isZero();
+        assertThat(ZeroFlawCli.loadScan(project).scannedFilesCount()).isEqualTo(1);
+        assertThat(ZeroFlawCli.loadScan(project).findings()).isEmpty();
+
+        int explicitFileExitCode = new CommandLine(new ZeroFlawCli()).execute(
+                "scan", project.toString(), "--file", "src/test/controller.test.js");
+
+        assertThat(explicitFileExitCode).isEqualTo(1);
+        assertThat(ZeroFlawCli.loadScan(project).findings()).hasSize(1);
+    }
+
+    @Test
+    void exportsCachedReportAsMarkdownAndExecutivePdf() throws Exception {
         Path project = Files.createDirectory(temporary.resolve("report-project"));
         ZeroFlawCli.ScanResult result = new ZeroFlawCli.ScanResult("scan-id",
                 "acme/sample", "main", java.time.Instant.now(), 1,
@@ -83,7 +109,7 @@ class ZeroFlawCliTest {
                         "Use a prepared query with bound values.")));
         ZeroFlawCli.saveScan(project, result);
 
-        for (String format : java.util.List.of("md", "html", "pdf")) {
+        for (String format : java.util.List.of("md", "pdf")) {
             Path output = project.resolve("audit." + (format.equals("md") ? "md" : format));
             int exitCode = new CommandLine(new ZeroFlawCli()).execute(
                     "report", "--project", project.toString(),
@@ -91,10 +117,6 @@ class ZeroFlawCliTest {
             assertThat(exitCode).isZero();
             assertThat(Files.size(output)).isPositive();
             if (format.equals("md")) assertThat(Files.readString(output)).contains("Security Audit Report");
-            if (format.equals("html")) assertThat(Files.readString(output))
-                    .contains("<html", "ZEROFLAW", "POWERED BY AMUX",
-                            "CERTIFICATE OF SECURITY AUDIT", "SECURITY GRADE",
-                            "ACTION REQUIRED - REMEDIATION REPORT", "SEVERITY BREAKDOWN");
             if (format.equals("pdf")) {
                 byte[] bytes = Files.readAllBytes(output);
                 assertThat(bytes).startsWith(
@@ -105,17 +127,46 @@ class ZeroFlawCliTest {
                     for (int page = 1; page <= reader.getNumberOfPages(); page++) {
                         reportText.append(new PdfTextExtractor(reader).getTextFromPage(page)).append('\n');
                     }
-                    assertThat(reportText.toString()).contains("ZEROFLAW", "P O W E R E D   B Y   A M U X",
-                            "CERTIFICATE OF SECURITY AUDIT", "Audit ID: ZF-", "acme/sample",
-                            "Branch: main", "SECURITY GRADE", "85/100 (B)", "HIGH",
-                            "MEDIUM", "LOW", "TOTAL", "src/user.js", "Line Number: 12",
-                            "SQLI-001", "Sink: query", "VULNERABLE CODE", "db.query(sql);",
-                            "PARAMETERIZED QUERY REMEDIATION / FIX", "await db.query");
+                    String overview = new PdfTextExtractor(reader).getTextFromPage(1);
+                    String remediation = new PdfTextExtractor(reader).getTextFromPage(2);
+                    assertThat(overview).contains("EXECUTIVE SUMMARY", "SEVERITY SUMMARY",
+                            "SHA-256 VERIFICATION HASH", "Confidential client delivery")
+                            .doesNotContain("src/user.js");
+                    assertThat(remediation).contains("src/user.js", "REMEDIATION DOSSIER")
+                            .doesNotContain("VERIFIED AMUX");
+                    assertThat(reportText.toString()).contains("ZeroFlaw by AMUX",
+                            "OFFICIAL SQL INJECTION SECURITY CERTIFICATE", "REPORT ID", "GENERATED AT",
+                            "SECURITY SCORE", "85 / 100", "EXECUTIVE SUMMARY", "SEVERITY SUMMARY",
+                            "HIGH", "MEDIUM", "LOW", "SHA-256 VERIFICATION HASH",
+                            "src/user.js", "Line 12", "SQLI-001", "SINK: query",
+                            "EXPLOIT VECTOR", "RECOMMENDED PARAMETERIZED FIX", "await db.query");
                 } finally {
                     reader.close();
                 }
             }
         }
+    }
+
+    @Test
+    void pdfIsTheDefaultAndHtmlFormatIsNoLongerAccepted() throws Exception {
+        Path project = Files.createDirectory(temporary.resolve("default-report"));
+        ZeroFlawCli.saveScan(project, new ZeroFlawCli.ScanResult("default-scan",
+                "acme/default", "main", java.time.Instant.now(), 0, java.util.List.of()));
+        Path defaultPdf = project.resolve("default.pdf");
+
+        int defaultExit = new CommandLine(new ZeroFlawCli()).execute(
+                "report", "--project", project.toString(), "--out", defaultPdf.toString());
+        CommandLine htmlCommand = new CommandLine(new ZeroFlawCli());
+        htmlCommand.setExecutionExceptionHandler((exception, commandLine, parseResult) -> 2);
+        int htmlExit = htmlCommand.execute(
+                "report", "--project", project.toString(), "--format", "html",
+                "--out", project.resolve("report.html").toString());
+
+        assertThat(defaultExit).isZero();
+        assertThat(Files.readAllBytes(defaultPdf)).startsWith(
+                "%PDF-1.4".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        assertThat(htmlExit).isNotZero();
+        assertThat(project.resolve("report.html")).doesNotExist();
     }
 
     @Test
@@ -148,10 +199,78 @@ class ZeroFlawCliTest {
             for (int page = 1; page <= reader.getNumberOfPages(); page++) {
                 text.append(new PdfTextExtractor(reader).getTextFromPage(page)).append('\n');
             }
-            assertThat(text.toString()).contains("REMEDIATION DOSSIER",
-                    "src/LongFinding-5.java", "PARAMETERIZED QUERY REMEDIATION / FIX");
+            assertThat(text.toString()).contains("EXECUTIVE SUMMARY", "REMEDIATION DOSSIER",
+                    "src/LongFinding-5.java", "RECOMMENDED PARAMETERIZED FIX");
         } finally {
             reader.close();
+        }
+    }
+
+    @Test
+    void certificateRefusesCachedVulnerableScanWithoutWritingPng() throws Exception {
+            Path project = Files.createDirectory(temporary.resolve("vulnerable-certificate"));
+            Path output = project.resolve("refused.png");
+            ZeroFlawCli.saveScan(project, new ZeroFlawCli.ScanResult("vulnerable-scan",
+                    "acme/vulnerable", "main", java.time.Instant.now(), 1,
+                    java.util.List.of(new ZeroFlawCli.CliFinding("src/user.js", 8, 1,
+                            "JAVASCRIPT", "HIGH", "SQLI-001", "query",
+                            "db.query(sql)", "db.query(sql);", "db.query(sql, [id]);",
+                            "Use a parameterized query."))));
+
+            int exitCode = new CommandLine(new ZeroFlawCli()).execute(
+                    "certificate", "--project", project.toString(), "--out", output.toString());
+
+            assertThat(exitCode).isEqualTo(1);
+            assertThat(output).doesNotExist();
+        }
+
+    @Test
+    void certificateWritesValid1920By1080PngForCleanScan() throws Exception {
+            Path project = Files.createDirectory(temporary.resolve("clean-certificate"));
+            Path output = project.resolve("zeroflaw-certificate.png");
+            ZeroFlawCli.saveScan(project, new ZeroFlawCli.ScanResult("clean-scan",
+                    "acme/clean", "main", java.time.Instant.now(), 17, java.util.List.of()));
+
+            int exitCode = new CommandLine(new ZeroFlawCli()).execute(
+                    "certificate", "--project", project.toString(), "--out", output.toString());
+
+            assertThat(exitCode).isZero();
+            byte[] png = Files.readAllBytes(output);
+            assertThat(png).startsWith(new byte[]{(byte) 137, 80, 78, 71, 13, 10, 26, 10});
+            assertThat(java.nio.ByteBuffer.wrap(png, 16, 8).getInt()).isEqualTo(1920);
+            assertThat(java.nio.ByteBuffer.wrap(png, 20, 4).getInt()).isEqualTo(1080);
+        }
+
+        @Test
+        void certificateTimeIsFormattedAsUtc() {
+            assertThat(CertificatePng.formatCertificateTime(
+                    java.time.Instant.parse("2026-12-25T07:38:50Z")))
+                    .isEqualTo("2026-12-25 07:38:50 UTC");
+        }
+
+        @Test
+        void certificateRunsFreshScanWhenNoCacheExists() throws Exception {
+            Path project = Files.createDirectory(temporary.resolve("fresh-clean-certificate"));
+            Files.writeString(project.resolve("safe.js"),
+                    "db.query(\"SELECT * FROM users WHERE id = ?\", [id]);\n");
+            Path output = project.resolve("fresh.png");
+
+            int exitCode = new CommandLine(new ZeroFlawCli()).execute(
+                    "certificate", "--project", project.toString(), "--out", output.toString());
+
+            assertThat(exitCode).isZero();
+            assertThat(ZeroFlawCli.loadScan(project).findings()).isEmpty();
+            assertThat(output).exists();
+        }
+
+    @Test
+    void cliExportersContainNoDesktopOrAwtDependencies() throws Exception {
+            Path cliSources = Path.of("src", "main", "java", "com", "amux", "zeroflaw", "cli");
+            try (var sourceFiles = Files.list(cliSources)) {
+                for (Path sourceFile : sourceFiles.filter(path -> path.toString().endsWith(".java")).toList()) {
+                    String source = Files.readString(sourceFile);
+                    assertThat(source).doesNotContain("java.awt", "javax.imageio", "java.desktop");
+            }
         }
     }
 

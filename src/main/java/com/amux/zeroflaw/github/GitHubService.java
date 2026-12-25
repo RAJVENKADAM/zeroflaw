@@ -1,6 +1,7 @@
 package com.amux.zeroflaw.github;
 
 import com.amux.zeroflaw.security.SupportedLanguage;
+import com.amux.zeroflaw.security.SourcePathPolicy;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -389,6 +390,7 @@ public class GitHubService {
     static boolean isEligibleSourcePath(String path, int size, int maxFileBytes) {
         if (size < 0 || size > maxFileBytes) return false;
         String normalized = path.toLowerCase(Locale.ROOT).replace('\\', '/');
+        if (SourcePathPolicy.isTestSource(normalized)) return false;
         String[] segments = normalized.split("/");
         for (String segment : segments) {
             if (NOISE_SEGMENTS.contains(segment)) return false;

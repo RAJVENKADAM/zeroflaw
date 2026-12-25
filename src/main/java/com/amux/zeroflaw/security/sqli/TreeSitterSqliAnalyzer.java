@@ -8,14 +8,67 @@ import org.treesitter.*;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Component
 public class TreeSitterSqliAnalyzer implements SecurityEngine {
     private static final Set<String> SQL_SINKS = Set.of(
-            "executequery", "execute", "createnativequery", "db.query",
-            "cursor.execute", "mysqli_query", "executereader", "exec",
-            "query", "raw", "executesql", "queryrow", "querycontext"
-    );
+            "executequery", "execute", "createnativequery", "mysqli_query",
+            "executereader", "exec", "executesql", "query", "raw",
+            "queryrow", "querycontext");
+    private static final Set<String> CALL_NODES = Set.of(
+            "call", "call_expression", "function_call_expression",
+            "method_call_expression", "method_invocation", "invocation_expression");
+    private static final Set<String> FUNCTION_SCOPES = Set.of(
+            "anonymous_function", "anonymous_method_expression", "arrow_function",
+            "constructor_declaration", "conversion_operator_declaration",
+            "function_declaration", "function_definition", "function_expression",
+            "func_literal", "lambda", "lambda_expression", "local_function_statement",
+            "method_declaration", "method_definition", "operator_declaration");
+    private static final Set<String> TYPE_SCOPES = Set.of(
+            "class_declaration", "class_definition", "enum_declaration",
+            "interface_declaration", "object_declaration", "record_declaration",
+            "struct_declaration", "trait_declaration");
+    private static final Pattern SQL_WORD = Pattern.compile(
+            "(?is)\\b(select|insert|update|delete|replace|with)\\b");
+    private static final Pattern CALLEE_TERMINAL = Pattern.compile(
+            "([A-Za-z_$][A-Za-z0-9_$]*)\\s*(?:<[^<>]*>)?$");
+    private static final Pattern JAVA_USER_SOURCE = Pattern.compile(
+            "(?i)\\b(getparameter|getquerystring|getheader)\\b");
+    private static final Pattern WEB_REQUEST_SOURCE = Pattern.compile(
+            "(?i)\\b(?:req|request)\\s*\\.\\s*(?:query|params|body|form|args|values)\\b");
+    private static final Pattern PYTHON_REQUEST_SOURCE = Pattern.compile(
+            "(?i)\\brequest\\s*\\.\\s*(?:args|form|values)\\b");
+    private static final Pattern PHP_USER_SOURCE = Pattern.compile(
+            "(?i)\\$_(?:GET|POST|REQUEST)\\b");
+    private static final Pattern GO_USER_SOURCE = Pattern.compile(
+            "(?i)\\.(?:formvalue\\s*\\(|postform\\b|url\\s*\\.\\s*query\\s*\\()");
+
+    private enum VariableState {
+        TAINTED,
+        SQL,
+        UNSAFE_SQL
+    }
+
+    private record NodeKey(int startByte, int endByte, String type) {
+    }
+
+    private record Assignment(String name, TSNode expression,
+                              TSNode taintExpression, boolean compound) {
+    }
+
+    private static final class Scope {
+        private final Scope parent;
+        private final Map<String, List<Assignment>> assignments = new LinkedHashMap<>();
+        private final Set<String> tainted = new LinkedHashSet<>();
+        private final Set<String> sqlValues = new LinkedHashSet<>();
+        private final Set<String> unsafeSql = new LinkedHashSet<>();
+
+        private Scope(Scope parent) {
+            this.parent = parent;
+        }
+    }
 
     @Override
     public String engineId() {
@@ -56,14 +109,21 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
         }
 
         TSTree tree = parser.parseString(null, parsedSource);
-        if (tree == null) return List.of();
+        if (tree == null) {
+            return List.of();
+        }
 
-        Set<String> unsafeIdentifiers = collectUnsafeIdentifiers(
-                tree.getRootNode(), parsedSource, language);
+        Scope rootScope = new Scope(null);
+        Map<NodeKey, Scope> scopesByNode = new HashMap<>();
+        List<Scope> scopes = new ArrayList<>();
+        scopes.add(rootScope);
+        collectScopesAndAssignments(tree.getRootNode(), parsedSource, language,
+                rootScope, scopesByNode, scopes);
+        resolveVariableStates(scopes, parsedSource, language);
+
         Map<String, RawFinding> tightestByLineAndSink = new LinkedHashMap<>();
-        walk(tree.getRootNode(), parsedSource, language, unsafeIdentifiers,
+        walk(tree.getRootNode(), parsedSource, language, rootScope, scopesByNode,
                 lineOffset, tightestByLineAndSink);
-
         return tightestByLineAndSink.values().stream().toList();
     }
 
@@ -80,239 +140,570 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
         };
     }
 
-    private void walk(TSNode node, String source, SupportedLanguage language,
-                      Set<String> unsafeIdentifiers,
-                      int lineOffset,
-                      Map<String, RawFinding> tightestByLineAndSink) {
+    private void collectScopesAndAssignments(TSNode node, String source,
+                                            SupportedLanguage language, Scope parent,
+                                            Map<NodeKey, Scope> scopesByNode,
+                                            List<Scope> scopes) {
         if (node.isNull()) {
             return;
         }
 
-        String expression = substring(source, node.getStartByte(), node.getEndByte()).strip();
-        if (isLeafCallNode(node.getType()) && isSinkExpression(expression)
-                && containsUnsafeArgument(node, source, language, unsafeIdentifiers)) {
-            String sink = sinkName(expression);
+        Scope scope = parent;
+        if (isScopeBoundary(node.getType())) {
+            scope = new Scope(parent);
+            scopesByNode.put(nodeKey(node), scope);
+            scopes.add(scope);
+        }
+        collectAssignment(node, source, scope);
+
+        for (int i = 0; i < node.getNamedChildCount(); i++) {
+            collectScopesAndAssignments(node.getNamedChild(i), source, language,
+                    scope, scopesByNode, scopes);
+        }
+    }
+
+    private boolean isScopeBoundary(String type) {
+        String normalized = type.toLowerCase(Locale.ROOT);
+        return FUNCTION_SCOPES.contains(normalized) || TYPE_SCOPES.contains(normalized);
+    }
+
+    private void collectAssignment(TSNode node, String source, Scope scope) {
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if (type.equals("variable_declarator")) {
+            TSNode name = childByField(node, "name");
+            TSNode value = childByField(node, "value", "initializer", "init");
+            if (value == null) {
+                value = declarationValue(node, name);
+            }
+            if (name != null && value != null) {
+                addAssignments(scope, targetNames(name, source),
+                        new Assignment("", value, value, false));
+            }
+            return;
+        }
+
+        if (!Set.of("assignment", "assignment_expression",
+                "augmented_assignment_expression", "short_var_declaration")
+                .contains(type)) {
+            return;
+        }
+
+        TSNode left = childByField(node, "left");
+        TSNode right = childByField(node, "right");
+        if (left == null || right == null) {
+            return;
+        }
+        List<String> names = targetNames(left, source);
+        if (names.isEmpty()) {
+            return;
+        }
+
+        boolean compound = type.equals("augmented_assignment_expression");
+        TSNode expression = compound ? node : right;
+        addAssignments(scope, names, new Assignment("", expression, right, compound));
+    }
+
+    private TSNode declarationValue(TSNode declaration, TSNode name) {
+        TSNode value = null;
+        for (int i = 0; i < declaration.getNamedChildCount(); i++) {
+            TSNode child = declaration.getNamedChild(i);
+            if ((name != null && sameNode(child, name))
+                    || isDeclarationType(child.getType())) {
+                continue;
+            }
+            value = child;
+        }
+        return value;
+    }
+
+    private boolean isDeclarationType(String type) {
+        String normalized = type.toLowerCase(Locale.ROOT);
+        return normalized.equals("type_annotation")
+                || normalized.endsWith("_type")
+                || normalized.equals("predefined_type")
+                || normalized.equals("generic_type");
+    }
+
+    private List<String> targetNames(TSNode target, String source) {
+        List<TSNode> targets = new ArrayList<>();
+        collectTargetNodes(target, targets);
+        List<String> names = new ArrayList<>();
+        for (TSNode node : targets) {
+            String name = variableName(node, source);
+            if (name != null) {
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
+    private void collectTargetNodes(TSNode node, List<TSNode> targets) {
+        if (node.isNull()) {
+            return;
+        }
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if (type.equals("identifier") || type.equals("variable_name")) {
+            targets.add(node);
+            return;
+        }
+        if (!Set.of("expression_list", "tuple", "tuple_pattern",
+                "list_pattern", "list_splat").contains(type)) {
+            return;
+        }
+        for (int i = 0; i < node.getNamedChildCount(); i++) {
+            collectTargetNodes(node.getNamedChild(i), targets);
+        }
+    }
+
+    private void addAssignments(Scope scope, List<String> names, Assignment assignment) {
+        for (String name : names) {
+            Assignment scoped = new Assignment(name, assignment.expression(),
+                    assignment.taintExpression(), assignment.compound());
+            scope.assignments.computeIfAbsent(name, ignored -> new ArrayList<>()).add(scoped);
+        }
+    }
+
+    private void resolveVariableStates(List<Scope> scopes, String source,
+                                       SupportedLanguage language) {
+        boolean changed;
+        do {
+            changed = false;
+            for (Scope scope : scopes) {
+                for (Map.Entry<String, List<Assignment>> entry : scope.assignments.entrySet()) {
+                    String name = entry.getKey();
+                    for (Assignment assignment : entry.getValue()) {
+                        TSNode taintValue = assignment.taintExpression();
+                        if ((containsUntrustedSource(taintValue, source, language)
+                                || containsVariableState(taintValue, scope, VariableState.TAINTED, source))
+                                && scope.tainted.add(name)) {
+                            changed = true;
+                        }
+
+                        TSNode sqlValue = assignment.expression();
+                        if (isSqlExpression(sqlValue, scope, source)
+                                && scope.sqlValues.add(name)) {
+                            changed = true;
+                        }
+                        if (isSqlExpression(sqlValue, scope, source)
+                                && (isDynamicSqlConstruction(sqlValue, scope, source, language)
+                                || containsVariableState(sqlValue, scope, VariableState.TAINTED, source)
+                                || containsVariableState(sqlValue, scope, VariableState.UNSAFE_SQL, source))
+                                && scope.unsafeSql.add(name)) {
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        } while (changed);
+    }
+
+    private void walk(TSNode node, String source, SupportedLanguage language,
+                      Scope activeScope, Map<NodeKey, Scope> scopesByNode,
+                      int lineOffset, Map<String, RawFinding> tightestByLineAndSink) {
+        if (node.isNull()) {
+            return;
+        }
+
+        Scope scope = scopesByNode.getOrDefault(nodeKey(node), activeScope);
+        String sink = sinkName(node, source);
+        if (sink != null && containsUnsafeArgument(node, source, language, scope)) {
             int line = node.getStartPoint().getRow() + 1 - lineOffset;
             int column = node.getStartPoint().getColumn() + 1;
-            String vulnerableExpression = extractCallExpression(node, source);
-
+            String vulnerableExpression = substring(source, node.getStartByte(), node.getEndByte()).strip();
             String key = line + "|" + sink;
             RawFinding candidate = new RawFinding(
                     engineId(), language, line, column, sink,
                     vulnerableExpression, "SQLI-001");
             RawFinding existing = tightestByLineAndSink.get(key);
-            if (existing == null || vulnerableExpression.length() < existing.vulnerableExpression().length()) {
+            if (existing == null
+                    || vulnerableExpression.length() < existing.vulnerableExpression().length()) {
                 tightestByLineAndSink.put(key, candidate);
             }
         }
 
         for (int i = 0; i < node.getNamedChildCount(); i++) {
-            walk(node.getNamedChild(i), source, language,
-                    unsafeIdentifiers, lineOffset, tightestByLineAndSink);
+            walk(node.getNamedChild(i), source, language, scope, scopesByNode,
+                    lineOffset, tightestByLineAndSink);
         }
     }
 
-    private boolean isLeafCallNode(String type) {
-        String lower = type.toLowerCase(Locale.ROOT);
-        return lower.equals("call_expression")
-                || lower.equals("method_invocation")
-                || lower.equals("invocation_expression")
-                || lower.equals("function_call_expression")
-                || lower.equals("method_call_expression")
-                || lower.equals("call")
-                || lower.contains("invocation");
+    private String sinkName(TSNode call, String source) {
+        if (!CALL_NODES.contains(call.getType().toLowerCase(Locale.ROOT))) {
+            return null;
+        }
+        String callee = calleeName(call, source);
+        return callee != null && SQL_SINKS.contains(callee) ? callee : null;
     }
 
-    private boolean isSinkExpression(String expression) {
-        String lower = expression.toLowerCase(Locale.ROOT);
-        return lower.contains("(") && SQL_SINKS.stream().anyMatch(lower::contains);
+    private String calleeName(TSNode call, String source) {
+        TSNode callee = childByField(call, "function", "name", "method", "target");
+        if (callee == null) {
+            TSNode arguments = argumentsNode(call);
+            for (int i = 0; i < call.getNamedChildCount(); i++) {
+                TSNode child = call.getNamedChild(i);
+                if (arguments == null || !sameNode(child, arguments)) {
+                    callee = child;
+                    break;
+                }
+            }
+        }
+        if (callee == null) {
+            return null;
+        }
+
+        TSNode name = childByField(callee, "property", "attribute", "field", "name", "method");
+        if (name != null) {
+            String identifier = variableName(name, source);
+            if (identifier != null) {
+                return identifier.toLowerCase(Locale.ROOT);
+            }
+        }
+
+        String calleeText = substring(source, callee.getStartByte(), callee.getEndByte()).strip();
+        Matcher matcher = CALLEE_TERMINAL.matcher(calleeText);
+        return matcher.find() ? matcher.group(1).toLowerCase(Locale.ROOT) : null;
     }
 
     private boolean containsUnsafeArgument(TSNode call, String source,
-                                           SupportedLanguage language,
-                                           Set<String> unsafeIdentifiers) {
-        String query = firstArgumentText(call, source);
-        if (query.isEmpty() || (!looksLikeSql(query)
-                && !containsUnsafeIdentifier(query, unsafeIdentifiers))) return false;
-        if (hasParameterPlaceholder(query) && !looksUnsafe(query, language)
-                && !containsUnsafeIdentifier(query, unsafeIdentifiers)) {
+                                           SupportedLanguage language, Scope scope) {
+        TSNode arguments = argumentsNode(call);
+        if (arguments == null) {
             return false;
         }
-        return looksUnsafe(query, language)
-                || containsUnsafeIdentifier(query, unsafeIdentifiers)
-                || containsUntrustedSource(query, language);
-    }
-
-    private String extractCallExpression(TSNode call, String source) {
-        return substring(source, call.getStartByte(), call.getEndByte()).strip();
-    }
-
-    private String firstArgumentText(TSNode call, String source) {
-        String callText = substring(source, call.getStartByte(), call.getEndByte());
-        int queryIndex = callText.toLowerCase(Locale.ROOT).contains("mysqli_query(") ? 1 : 0;
-        TSNode arguments = call.getChildByFieldName("arguments");
-        if (arguments != null && !arguments.isNull()) {
-            if (arguments.getNamedChildCount() > queryIndex) {
-                TSNode queryArgument = arguments.getNamedChild(queryIndex);
-                return substring(source, queryArgument.getStartByte(), queryArgument.getEndByte()).strip();
-            }
+        int queryIndex = "mysqli_query".equals(calleeName(call, source)) ? 1 : 0;
+        if (arguments.getNamedChildCount() <= queryIndex) {
+            return false;
         }
 
-        int open = callText.indexOf('(');
-        int close = callText.lastIndexOf(')');
-        if (open >= 0 && close > open) {
-            String argumentsText = callText.substring(open + 1, close);
-            String[] argumentsTextParts = argumentsText.split(",", queryIndex + 2);
-            return argumentsTextParts.length > queryIndex
-                    ? argumentsTextParts[queryIndex].strip() : "";
+        TSNode query = arguments.getNamedChild(queryIndex);
+        boolean sqlValue = isSqlExpression(query, scope, source);
+        boolean taintedValue = containsUntrustedSource(query, source, language)
+                || containsVariableState(query, scope, VariableState.TAINTED, source);
+        boolean dynamicTemplate = isDynamicSqlConstruction(query, scope, source, language)
+                || containsVariableState(query, scope, VariableState.UNSAFE_SQL, source);
+        if (!sqlValue && !taintedValue && !dynamicTemplate) {
+            return false;
         }
-        return "";
+
+        boolean hasBindArguments = arguments.getNamedChildCount() > queryIndex + 1;
+        if (hasBindArguments && !dynamicTemplate && !taintedValue) {
+            return false;
+        }
+        return dynamicTemplate || taintedValue;
     }
 
-    private String sinkName(String expression) {
-        String lower = expression.toLowerCase(Locale.ROOT);
-        for (String sink : SQL_SINKS) {
-            if (lower.contains(sink)) {
-                return sink;
+    private TSNode argumentsNode(TSNode call) {
+        return childByField(call, "arguments", "argument_list");
+    }
+
+    private TSNode childByField(TSNode node, String... names) {
+        for (String name : names) {
+            TSNode child = node.getChildByFieldName(name);
+            if (child != null && !child.isNull()) {
+                return child;
             }
         }
-        return "sql-sink";
+        return null;
     }
 
-    private Set<String> collectUnsafeIdentifiers(TSNode root, String source,
-                                                  SupportedLanguage language) {
-        Map<String, String> assignments = new LinkedHashMap<>();
-        collectAssignments(root, source, language, assignments);
-        Set<String> tainted = new LinkedHashSet<>();
-        Set<String> sqlValues = new LinkedHashSet<>();
-        boolean changed;
-        do {
-            changed = false;
-            for (Map.Entry<String, String> assignment : assignments.entrySet()) {
-                String rhs = assignment.getValue();
-                if ((containsUntrustedSource(rhs, language) || containsUnsafeIdentifier(rhs, tainted))
-                        && tainted.add(assignment.getKey())) {
-                    changed = true;
-                }
-                if ((looksLikeSql(rhs) || containsUnsafeIdentifier(rhs, sqlValues))
-                        && sqlValues.add(assignment.getKey())) {
-                    changed = true;
-                }
-            }
-        } while (changed);
-
-        Set<String> unsafe = new LinkedHashSet<>(tainted);
-        do {
-            changed = false;
-            for (Map.Entry<String, String> assignment : assignments.entrySet()) {
-                String identifier = assignment.getKey();
-                String rhs = assignment.getValue();
-                if (sqlValues.contains(identifier)
-                        && (looksUnsafe(rhs, language)
-                        || containsUnsafeIdentifier(rhs, tainted)
-                        || containsUnsafeIdentifier(rhs, unsafe))
-                        && unsafe.add(identifier)) {
-                    changed = true;
-                }
-            }
-        } while (changed);
-        return unsafe;
+    private boolean isSqlExpression(TSNode node, Scope scope, String source) {
+        if (node.isNull()) {
+            return false;
+        }
+        return looksLikeSql(substring(source, node.getStartByte(), node.getEndByte()))
+                || containsSqlLiteral(node, source)
+                || containsVariableState(node, scope, VariableState.SQL, source);
     }
 
-    private void collectAssignments(TSNode node, String source, SupportedLanguage language,
-                                    Map<String, String> assignments) {
-        if (node.isNull()) return;
-        String type = node.getType().toLowerCase(Locale.ROOT);
-        if (type.contains("declarator") || type.contains("assignment")
-                || type.equals("short_var_declaration")) {
-            String text = substring(source, node.getStartByte(), node.getEndByte());
-            int equals = text.indexOf('=');
-            if (equals > 0 && (equals + 1 == text.length()
-                    || (text.charAt(equals + 1) != '=' && text.charAt(equals + 1) != '>'))) {
-                String identifier = extractIdentifier(text.substring(0, equals), language);
-                if (identifier != null) {
-                    assignments.put(identifier, text.substring(equals + 1).strip());
-                }
-            }
+    private boolean containsSqlLiteral(TSNode node, String source) {
+        if (node.isNull()) {
+            return false;
+        }
+        if (isStringNode(node.getType())
+                && looksLikeSql(substring(source, node.getStartByte(), node.getEndByte()))) {
+            return true;
         }
         for (int i = 0; i < node.getNamedChildCount(); i++) {
-            collectAssignments(node.getNamedChild(i), source, language, assignments);
-        }
-    }
-
-    private String extractIdentifier(String lhs, SupportedLanguage language) {
-        String text = lhs.strip();
-        text = switch (language) {
-            case JAVA -> text.replaceFirst("^String\\s+", "");
-            case CSHARP -> text.replaceFirst("^var\\s+", "");
-            case JAVASCRIPT, TYPESCRIPT -> text.replaceFirst("^const\\s+", "")
-                    .replaceFirst("^let\\s+", "").replaceFirst("^var\\s+", "");
-            case PHP -> text.replaceFirst("^\\$", "");
-            default -> text;
-        };
-        int colon = text.indexOf(':');
-        if (colon >= 0) {
-            text = text.substring(0, colon);
-        }
-        text = text.strip();
-        if (text.contains(" ")) {
-            text = text.substring(text.lastIndexOf(' ') + 1);
-        }
-        return text.matches("[A-Za-z_$][A-Za-z0-9_$]*") ? text : null;
-    }
-
-    private boolean looksUnsafe(String rhs, SupportedLanguage language) {
-        String text = rhs.strip();
-        return switch (language) {
-            case JAVA, CSHARP, JAVASCRIPT, TYPESCRIPT, GO ->
-                    text.contains("+") || text.contains("${") || text.contains("$\"")
-                            || text.toLowerCase(Locale.ROOT).contains("string.format(")
-                            || text.contains("fmt.Sprintf(");
-            case PYTHON ->
-                    text.contains("f\"") || text.contains("f'")
-                            || text.contains(".format(")
-                            || text.matches("(?s).*(['\"][^'\"]*['\"])\\s*%\\s*(\\w+|\\().*");
-            case PHP ->
-                    text.contains(".") || text.contains("${");
-            default -> false;
-        };
-    }
-
-    private boolean looksLikeSql(String expression) {
-        return expression.matches("(?is).*\\b(select|insert|update|delete|replace|with)\\b.*");
-    }
-
-    private boolean hasParameterPlaceholder(String expression) {
-        return expression.matches("(?is).*([?]|\\$[1-9][0-9]*|[@:][a-z_][a-z0-9_]*|%s).*");
-    }
-
-    private boolean containsUnsafeIdentifier(String expression, Set<String> identifiers) {
-        for (String identifier : identifiers) {
-            if (expression.matches("(?s).*\\b" + java.util.regex.Pattern.quote(identifier)
-                    + "\\b.*")) {
+            if (containsSqlLiteral(node.getNamedChild(i), source)) {
                 return true;
             }
         }
         return false;
     }
 
-    private boolean containsUntrustedSource(String expression, SupportedLanguage language) {
-        String lower = expression.toLowerCase(Locale.ROOT);
+    private boolean isDynamicSqlConstruction(TSNode node, Scope scope, String source,
+                                             SupportedLanguage language) {
+        if (node.isNull()) {
+            return false;
+        }
+
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if (isStringNode(type) && isInterpolatedString(node)
+                && isSqlExpression(node, scope, source)) {
+            return true;
+        }
+
+        if (isCallNode(type) && isDynamicFormatterCall(node, source, language, scope)) {
+            return true;
+        }
+
+        TSNode operator = childByField(node, "operator");
+        String operatorText = operator == null ? "" : substring(
+                source, operator.getStartByte(), operator.getEndByte()).strip();
+        if (type.equals("augmented_assignment_expression")
+                && isConcatenationOperator(operatorText, language)) {
+            TSNode right = childByField(node, "right");
+            if (isSqlExpression(node, scope, source) && hasRuntimeExpression(right)) {
+                return true;
+            }
+        }
+
+        if (type.equals("binary_expression") || type.equals("binary_operator")) {
+            TSNode left = childByField(node, "left");
+            TSNode right = childByField(node, "right");
+            if (isConcatenationOperator(operatorText, language)
+                    && isSqlExpression(node, scope, source)
+                    && (hasRuntimeExpression(left) || hasRuntimeExpression(right))) {
+                return true;
+            }
+        }
+
+        for (int i = 0; i < node.getNamedChildCount(); i++) {
+            if (isDynamicSqlConstruction(node.getNamedChild(i), scope, source, language)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isConcatenationOperator(String operator, SupportedLanguage language) {
         return switch (language) {
-            case JAVA -> lower.contains("getparameter(") || lower.contains("getquerystring(")
-                    || lower.contains("getheader(");
-            case CSHARP -> lower.contains("request.query") || lower.contains("request.form")
-                    || lower.contains("request.params");
-            case JAVASCRIPT, TYPESCRIPT -> lower.contains(".query.") || lower.contains(".params.")
-                    || lower.contains(".body.") || lower.contains("searchparams(");
-            case PYTHON -> lower.contains("request.args") || lower.contains("request.form")
-                    || lower.contains("request.get(") || lower.contains("input(");
-            case PHP -> lower.contains("$_get") || lower.contains("$_post")
-                    || lower.contains("$_request");
-            case GO -> lower.contains(".formvalue(") || lower.contains(".postform")
-                    || lower.contains(".url.query(");
+            case PHP -> operator.equals(".");
+            case PYTHON -> operator.equals("+") || operator.equals("%");
+            case JAVA, JAVASCRIPT, TYPESCRIPT, CSHARP, GO -> operator.equals("+");
             default -> false;
         };
+    }
+
+    private boolean isDynamicFormatterCall(TSNode call, String source,
+                                           SupportedLanguage language, Scope scope) {
+        String method = calleeName(call, source);
+        TSNode arguments = argumentsNode(call);
+        if (method == null || arguments == null) {
+            return false;
+        }
+
+        if (language == SupportedLanguage.PYTHON && method.equals("format")) {
+            TSNode callee = childByField(call, "function");
+            TSNode receiver = callee == null ? null : childByField(callee, "object");
+            if (receiver == null && callee != null && callee.getNamedChildCount() > 0) {
+                receiver = callee.getNamedChild(0);
+            }
+            return receiver != null
+                    && isSqlExpression(receiver, scope, source)
+                    && hasRuntimeArgument(arguments, 0);
+        }
+
+        boolean formatter = switch (language) {
+            case JAVA, CSHARP -> method.equals("format") || method.equals("formatted");
+            case GO -> method.equals("sprintf");
+            default -> false;
+        };
+        if (!formatter || arguments.getNamedChildCount() < 2) {
+            return false;
+        }
+
+        TSNode template = arguments.getNamedChild(0);
+        return isSqlExpression(template, scope, source)
+                && hasRuntimeArgument(arguments, 1);
+    }
+
+    private boolean hasRuntimeArgument(TSNode arguments, int startIndex) {
+        for (int i = startIndex; i < arguments.getNamedChildCount(); i++) {
+            if (hasRuntimeExpression(arguments.getNamedChild(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isCallNode(String type) {
+        return CALL_NODES.contains(type.toLowerCase(Locale.ROOT));
+    }
+
+    private boolean isStringNode(String type) {
+        String normalized = type.toLowerCase(Locale.ROOT);
+        return normalized.contains("string")
+                || normalized.equals("encapsed_string")
+                || normalized.equals("character_literal")
+                || normalized.equals("char_literal");
+    }
+
+    private boolean isInterpolatedString(TSNode node) {
+        return containsInterpolation(node, node.getType().toLowerCase(Locale.ROOT));
+    }
+
+    private boolean containsInterpolation(TSNode node, String stringType) {
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if (type.contains("interpolation") || type.contains("substitution")) {
+            return true;
+        }
+        if (stringType.equals("encapsed_string") && type.equals("variable_name")) {
+            return true;
+        }
+        for (int i = 0; i < node.getNamedChildCount(); i++) {
+            if (containsInterpolation(node.getNamedChild(i), stringType)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasRuntimeExpression(TSNode node) {
+        if (node.isNull()) {
+            return false;
+        }
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if (isStringNode(type)) {
+            return isInterpolatedString(node);
+        }
+        if (type.equals("identifier") || type.equals("variable_name")) {
+            return true;
+        }
+        if (isLiteralNode(type)) {
+            return false;
+        }
+        if (type.contains("interpolation") || type.contains("substitution")) {
+            return true;
+        }
+        for (int i = 0; i < node.getNamedChildCount(); i++) {
+            if (hasRuntimeExpression(node.getNamedChild(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isLiteralNode(String type) {
+        String normalized = type.toLowerCase(Locale.ROOT);
+        return normalized.contains("number")
+                || normalized.contains("integer")
+                || normalized.contains("float")
+                || normalized.contains("double")
+                || normalized.contains("decimal")
+                || normalized.contains("boolean")
+                || normalized.contains("null")
+                || normalized.equals("none")
+                || normalized.equals("true")
+                || normalized.equals("false")
+                || normalized.contains("character_literal")
+                || normalized.contains("char_literal");
+    }
+
+    private boolean containsUntrustedSource(TSNode node, String source,
+                                           SupportedLanguage language) {
+        if (node.isNull()) {
+            return false;
+        }
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if (isStringNode(type) && !isInterpolatedString(node)) {
+            return false;
+        }
+
+        String text = substring(source, node.getStartByte(), node.getEndByte());
+        String lower = text.toLowerCase(Locale.ROOT);
+        if (language == SupportedLanguage.PHP && type.equals("variable_name")
+                && PHP_USER_SOURCE.matcher(text).find()) {
+            return true;
+        }
+        if ((type.equals("member_expression") || type.equals("member_access_expression")
+                || type.equals("attribute") || type.equals("selector_expression")
+                || isCallNode(type))
+                && sourceExpressionIsUntrusted(node, lower, language, source)) {
+            return true;
+        }
+
+        for (int i = 0; i < node.getNamedChildCount(); i++) {
+            if (containsUntrustedSource(node.getNamedChild(i), source, language)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean sourceExpressionIsUntrusted(TSNode node, String lower,
+                                                SupportedLanguage language, String source) {
+        return switch (language) {
+            case JAVA -> isCallNode(node.getType())
+                    && JAVA_USER_SOURCE.matcher(lower).find();
+            case CSHARP -> WEB_REQUEST_SOURCE.matcher(lower).find();
+            case JAVASCRIPT, TYPESCRIPT -> WEB_REQUEST_SOURCE.matcher(lower).find()
+                    || (isCallNode(node.getType())
+                    && lower.matches("(?s).*searchparams\\s*\\.\\s*get\\s*\\(.*"));
+            case PYTHON -> PYTHON_REQUEST_SOURCE.matcher(lower).find()
+                    || (isCallNode(node.getType())
+                    && ("input".equals(calleeName(node, source))
+                    || lower.matches("(?s).*request\\s*\\.\\s*get\\s*\\(.*")));
+            case PHP -> PHP_USER_SOURCE.matcher(lower).find();
+            case GO -> GO_USER_SOURCE.matcher(lower).find();
+            default -> false;
+        };
+    }
+
+    private boolean containsVariableState(TSNode node, Scope scope,
+                                          VariableState state, String source) {
+        if (node.isNull()) {
+            return false;
+        }
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if (type.equals("identifier") || type.equals("variable_name")) {
+            String name = variableName(node, source);
+            if (name != null && hasState(name, scope, state)) {
+                return true;
+            }
+        }
+        for (int i = 0; i < node.getNamedChildCount(); i++) {
+            if (containsVariableState(node.getNamedChild(i), scope, state, source)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasState(String name, Scope scope, VariableState state) {
+        for (Scope current = scope; current != null; current = current.parent) {
+            if (!current.assignments.containsKey(name)) {
+                continue;
+            }
+            return switch (state) {
+                case TAINTED -> current.tainted.contains(name);
+                case SQL -> current.sqlValues.contains(name);
+                case UNSAFE_SQL -> current.unsafeSql.contains(name);
+            };
+        }
+        return false;
+    }
+
+    private boolean looksLikeSql(String expression) {
+        return SQL_WORD.matcher(expression).find();
+    }
+
+    private String variableName(TSNode node, String source) {
+        String text = substring(source, node.getStartByte(), node.getEndByte()).strip();
+        if (node.getType().equalsIgnoreCase("variable_name")) {
+            text = text.replaceFirst("^\\$", "");
+        }
+        return text.matches("[A-Za-z_$][A-Za-z0-9_$]*") ? text : null;
+    }
+
+    private boolean sameNode(TSNode left, TSNode right) {
+        return left.getStartByte() == right.getStartByte()
+                && left.getEndByte() == right.getEndByte()
+                && left.getType().equals(right.getType());
+    }
+
+    private NodeKey nodeKey(TSNode node) {
+        return new NodeKey(node.getStartByte(), node.getEndByte(), node.getType());
     }
 
     private String substring(String source, int startByte, int endByte) {

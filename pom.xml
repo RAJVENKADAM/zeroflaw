@@ -176,6 +176,7 @@
                                 <pattern>lib/.*\.dll$</pattern>
                                 <pattern>lib/.*\.so$</pattern>
                                 <pattern>lib/.*\.dylib$</pattern>
+                                <pattern>com/amux/zeroflaw/cli/fonts/.*\.(deflate|txt)$</pattern>
                             </resourceIncludedPatterns>
                             <buildArgs>
                                 <buildArg>--no-fallback</buildArg>
@@ -183,7 +184,7 @@
                                 <buildArg>--initialize-at-run-time=org.treesitter.TSParser,org.treesitter.utils.NativeUtils</buildArg>
                                 <buildArg>-H:ConfigurationFileDirectories=${project.build.directory}/native-agent</buildArg>
                                 <buildArg>-H:+ReportExceptionStackTraces</buildArg>
-                                <buildArg>-H:IncludeResources=lib/.*\.(dll|so|dylib)$</buildArg>
+                                <buildArg>-H:IncludeResources=lib/.*\.(dll|so|dylib)$|com/amux/zeroflaw/cli/fonts/.*\.(deflate|txt)$</buildArg>
                                 <buildArg>-J-Xmx5g</buildArg>
                                 <buildArg>-Ob</buildArg>
                             </buildArgs>

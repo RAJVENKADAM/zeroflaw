@@ -36,6 +36,11 @@ class GitHubRepoScanTest {
         assertThat(GitHubService.isEligibleSourcePath("assets/logo.png", 100, 512_000)).isFalse();
         assertThat(GitHubService.isEligibleSourcePath("src/Large.java", 512_001, 512_000)).isFalse();
         assertThat(GitHubService.isEligibleSourcePath("package-lock.json", 100, 512_000)).isFalse();
+        assertThat(GitHubService.isEligibleSourcePath("src/test/UserDaoTest.java", 100, 512_000)).isFalse();
+        assertThat(GitHubService.isEligibleSourcePath("api/users_test.go", 100, 512_000)).isFalse();
+        assertThat(GitHubService.isEligibleSourcePath("test_users.py", 100, 512_000)).isFalse();
+        assertThat(GitHubService.isEligibleSourcePath("routes/users.spec.ts", 100, 512_000)).isFalse();
+        assertThat(GitHubService.isEligibleSourcePath("routes/users.test.js", 100, 512_000)).isFalse();
         assertThat(SupportedLanguage.fromFileName("src/User.java")).isEqualTo(SupportedLanguage.JAVA);
         assertThat(SupportedLanguage.fromFileName("api/users.py")).isEqualTo(SupportedLanguage.PYTHON);
         assertThat(SupportedLanguage.fromFileName("routes/users.ts")).isEqualTo(SupportedLanguage.TYPESCRIPT);

@@ -196,4 +196,60 @@ class TreeSitterSqliAnalyzerTest {
     void detectsDynamicStringFormattingInsideSql(SupportedLanguage language, String source) {
         assertThat(analyzer.analyze(source, language)).hasSize(1);
     }
+
+    @Test
+    void ignoresPureLiteralSqlConcatenation() {
+        String source = """
+                String sql = "SELECT * " + "FROM users";
+                statement.executeQuery(sql);
+                """;
+
+        assertThat(analyzer.analyze(source, SupportedLanguage.JAVA)).isEmpty();
+    }
+
+    @Test
+    void recognizesBindArgumentsForPythonAndGo() {
+        String python = """
+                cursor.execute("SELECT * FROM users WHERE id = %s", (uid,))
+                """;
+        String go = """
+                db.Query("SELECT * FROM users WHERE id = $1", id)
+                """;
+
+        assertThat(analyzer.analyze(python, SupportedLanguage.PYTHON)).isEmpty();
+        assertThat(analyzer.analyze(go, SupportedLanguage.GO)).isEmpty();
+    }
+
+    @Test
+    void scopesSameNamedSqlVariablesToTheirMethods() {
+        String source = """
+                class Repository {
+                    void safeMethod(String userId) {
+                        String sql = "SELECT * FROM users WHERE id = ?";
+                        db.query(sql);
+                    }
+
+                    void unsafeMethod(String userId) {
+                        String sql = "SELECT * FROM users WHERE id = " + userId;
+                        db.query(sql);
+                    }
+                }
+                """;
+
+        List<RawFinding> findings = analyzer.analyze(source, SupportedLanguage.JAVA);
+
+        assertThat(findings).hasSize(1);
+        assertThat(findings.get(0).line()).isEqualTo(9);
+    }
+
+    @Test
+    void doesNotMatchSinkNamesInsideWrapperArgumentsOrTextBlocks() {
+        String source = "Stream.of(\"\"\"\n"
+                + "    exec(\"SELECT * FROM users WHERE id = \" + userId);\n"
+                + "    executeQuery(\"SELECT * FROM users\");\n"
+                + "    \"\"\").toList();\n"
+                + "log.info(\"db.query(userInput)\");\n";
+
+        assertThat(analyzer.analyze(source, SupportedLanguage.JAVA)).isEmpty();
+    }
 }

@@ -1,6 +1,7 @@
 package com.amux.zeroflaw.cli;
 
 import com.amux.zeroflaw.security.RawFinding;
+import com.amux.zeroflaw.security.SourcePathPolicy;
 import com.amux.zeroflaw.security.SupportedLanguage;
 import com.amux.zeroflaw.security.sqli.TreeSitterSqliAnalyzer;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,12 +29,15 @@ import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.UserPrincipal;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -47,7 +51,7 @@ import java.util.regex.Pattern;
 @Command(name = "zeroflaw", mixinStandardHelpOptions = true, version = "ZeroFlaw 0.1.0",
         description = "Local-first SQL injection scanner.",
         subcommands = {ZeroFlawCli.Connect.class, ZeroFlawCli.Scan.class,
-                ZeroFlawCli.Report.class})
+                ZeroFlawCli.Report.class, ZeroFlawCli.Certificate.class})
 public final class ZeroFlawCli implements Runnable {
     static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules()
             .enable(SerializationFeature.INDENT_OUTPUT);
@@ -219,8 +223,12 @@ public final class ZeroFlawCli implements Runnable {
                 @Override
                 public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
                     if (!attrs.isRegularFile()) return FileVisitResult.CONTINUE;
-                    if (SupportedLanguage.fromFileName(path.getFileName().toString())
-                            != SupportedLanguage.UNSUPPORTED_LANGUAGE) files.add(path);
+                    String relative = root.relativize(path).toString().replace('\\', '/');
+                    if (!SourcePathPolicy.isTestSource(relative)
+                            && SupportedLanguage.fromFileName(path.getFileName().toString())
+                            != SupportedLanguage.UNSUPPORTED_LANGUAGE) {
+                        files.add(path);
+                    }
                     return FileVisitResult.CONTINUE;
                 }
             });
@@ -283,8 +291,8 @@ public final class ZeroFlawCli implements Runnable {
 
     @Command(name = "report", description = "Export the latest local scan report.")
     public static final class Report implements Callable<Integer> {
-        @Option(names = "--format", required = true, description = "Report format: pdf, html, or md.")
-        private String format;
+        @Option(names = "--format", defaultValue = "pdf", description = "Report format: pdf (default) or md.")
+        private String format = "pdf";
 
         @Option(names = "--project", description = "Project directory (default: current directory).")
         private Path project = Path.of(".");
@@ -299,20 +307,56 @@ public final class ZeroFlawCli implements Runnable {
             String normalized = format.toLowerCase(Locale.ROOT);
             String extension = switch (normalized) {
                 case "pdf" -> "pdf";
-                case "html" -> "html";
                 case "md" -> "md";
-                default -> throw new IllegalArgumentException("Supported report formats: pdf, html, md");
+                default -> throw new IllegalArgumentException("Supported report formats: pdf, md");
             };
             Path destination = output == null
                     ? root.resolve("zeroflaw-security-report." + extension) : output.toAbsolutePath();
             Files.createDirectories(destination.getParent());
             switch (normalized) {
                 case "pdf" -> writePdf(result, destination);
-                case "html" -> Files.writeString(destination, renderHtml(result), StandardCharsets.UTF_8);
                 case "md" -> Files.writeString(destination, renderMarkdown(result), StandardCharsets.UTF_8);
                 default -> throw new IllegalStateException("Unreachable report format");
             }
             System.out.println(green("Report saved: ") + destination);
+            return 0;
+        }
+    }
+
+    @Command(name = "certificate",
+            description = "Issue a shareable certificate only for a zero-finding local scan.")
+    public static final class Certificate implements Callable<Integer> {
+        @Option(names = "--project", description = "Project directory (default: current directory).")
+        private Path project = Path.of(".");
+
+        @Option(names = "--out", description = "PNG output path (default: zeroflaw-certificate.png).")
+        private Path output = Path.of("zeroflaw-certificate.png");
+
+        @Override
+        public Integer call() throws Exception {
+            Path root = project.toRealPath();
+            Path cache = root.resolve(".zeroflaw/last-scan.json");
+            ScanResult result;
+            if (Files.isRegularFile(cache)) {
+                result = ZeroFlawCli.loadScan(root);
+            } else {
+                Scan scan = new Scan();
+                scan.targetPath = root;
+                scan.call();
+                result = ZeroFlawCli.loadScan(root);
+            }
+            if (!result.findings().isEmpty()) {
+                System.out.printf("Certificate not issued: found %d SQL injection vulnerability(ies).%n"
+                                + "zeroflaw certificate requires 0 SQL injection vulnerabilities. "
+                                + "Fix all issues and re-run 'zeroflaw scan' before issuing a certificate.%n",
+                        result.findings().size());
+                return 1;
+            }
+            Path destination = output.isAbsolute() ? output : root.resolve(output);
+            Path parent = destination.toAbsolutePath().getParent();
+            if (parent != null) Files.createDirectories(parent);
+            Files.write(destination, CertificatePng.generate(result, sha256(result)));
+            System.out.println("Certificate saved: " + destination.toAbsolutePath());
             return 0;
         }
     }
@@ -497,97 +541,8 @@ public final class ZeroFlawCli implements Runnable {
         return report.toString();
     }
 
-    static String renderHtml(ScanResult result) {
-        int findings = result.findings().size();
-        int securityScore = score(findings);
-        boolean clean = findings == 0;
-        String status = clean ? "VERIFIED CLEAN - ZERO SQLI FLAWS"
-                : "ACTION REQUIRED - REMEDIATION REPORT";
-        StringBuilder html = new StringBuilder("""
-                <!doctype html><html lang="en"><head><meta charset="utf-8">
-                <meta name="viewport" content="width=device-width,initial-scale=1">
-                <title>ZeroFlaw by AMUX | Application Security Audit Certificate</title>
-                <style>
-                :root{color-scheme:light;--navy:#0B1120;--indigo:#4F46E5;--gold:#D97706;--ink:#172033;--muted:#64748B}
-                *{box-sizing:border-box}body{margin:0;padding:32px;background:#E9EDF5;color:var(--ink);font:15px/1.55 Inter,Segoe UI,Arial,sans-serif}
-                .page{position:relative;max-width:1050px;margin:0 auto 28px;padding:20px;background:#fff;box-shadow:0 18px 55px #0b112033}
-                .frame{border:7px solid var(--navy);padding:6px}.inner{border:2px solid var(--indigo);min-height:720px}
-                .certificate{border-color:var(--gold)}.banner{display:flex;justify-content:space-between;gap:24px;padding:30px 34px;background:var(--navy);color:#fff}
-                .brand{font-size:30px;line-height:1;font-weight:850;letter-spacing:.13em}.powered{margin-top:9px;font-size:11px;letter-spacing:.25em;color:#C7D2FE}
-                .badge{text-align:right;font-size:13px;font-weight:750;letter-spacing:.12em}.badge small{display:block;margin-top:8px;font-weight:400;letter-spacing:0;color:#CBD5E1}
-                .body{padding:30px 38px}.statement{max-width:760px;margin:0 auto 25px;text-align:center;color:#475569;font-size:15px}
-                .repo{text-align:center;font-size:30px;line-height:1.2;overflow-wrap:anywhere;margin:8px 0}.branch{text-align:center;color:var(--muted);margin:8px 0 18px}
-                .status{width:max-content;max-width:100%;margin:0 auto 28px;padding:9px 16px;border-radius:999px;color:#fff;text-align:center;font-size:12px;font-weight:800;letter-spacing:.05em}
-                .clean{background:#059669}.action{background:#B45309}
-                .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:25px 0}
-                .card{min-height:112px;padding:16px 12px;border:1px solid #CBD5E1;border-top:4px solid var(--indigo);background:#F8FAFC;text-align:center}
-                .card label{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted)}.value{display:block;margin-top:10px;font-size:22px;font-weight:800}
-                .sub{display:block;color:var(--muted);font-size:12px}.section-title{margin:28px 0 10px;font-size:14px;letter-spacing:.08em}
-                table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #E2E8F0}th{background:var(--navy);color:#fff;font-size:11px;letter-spacing:.08em}
-                tbody tr:nth-child(even){background:#F8FAFC}.seal{margin:26px 0 4px;padding:16px;border:1px solid #CBD5E1;text-align:center;color:#475569;font-size:12px}
-                .finding{margin:20px 0;padding:18px;border:1px solid #CBD5E1;border-radius:10px;break-inside:avoid;background:#fff}
-                .finding-head{margin:-18px -18px 14px;padding:12px 16px;background:var(--navy);color:white;border-radius:9px 9px 0 0;font-weight:750}
-                .field{margin:9px 0;overflow-wrap:anywhere}.field strong{color:#334155}.impact{white-space:pre-wrap}
-                pre{margin:8px 0 12px;padding:13px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
-                .vulnerable{background:#FEF2F2;color:#7F1D1D}.fix{background:#ECFDF5;color:#064E3B}
-                .footer{margin-top:24px;padding:12px;border-top:1px solid #CBD5E1;text-align:center;color:var(--muted);font-size:11px}
-                @media(max-width:720px){body{padding:10px}.page{padding:9px}.frame{border-width:4px}.banner{padding:22px;display:block}.badge{text-align:left;margin-top:20px}
-                .body{padding:20px 16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.repo{font-size:23px}}
-                @media print{body{padding:0;background:white}.page{max-width:none;margin:0;padding:0;box-shadow:none;page-break-after:always}.page:last-child{page-break-after:auto}
-                .finding{break-inside:avoid}.inner{min-height:0}}
-                </style></head><body>
-                """);
-        html.append("<main class=\"page\"><div class=\"frame certificate\"><div class=\"inner\">")
-                .append("<header class=\"banner\"><div><div class=\"brand\">ZEROFLAW</div>")
-                .append("<div class=\"powered\">POWERED BY AMUX</div></div><div class=\"badge\">CERTIFICATE OF SECURITY AUDIT")
-                .append("<small>Audit ID: ").append(escape(auditId(result))).append("<br>UTC: ")
-                .append(escape(DateTimeFormatter.ISO_INSTANT.format(result.scannedAt()))).append("</small></div></header>")
-                .append("<section class=\"body\"><p class=\"statement\">This certifies that the application repository below underwent local static AST &amp; taint-flow SQL Injection security verification using the ZeroFlaw Engine by AMUX.</p>")
-                .append("<h1 class=\"repo\">").append(escape(valueOrNone(result.repoName()))).append("</h1>")
-                .append("<p class=\"branch\">Branch: ").append(escape(valueOrNone(result.branch()))).append("</p>")
-                .append("<div class=\"status ").append(clean ? "clean" : "action").append("\">")
-                .append(status).append("</div><div class=\"cards\">")
-                .append("<div class=\"card\"><label>SECURITY GRADE</label><span class=\"value\">")
-                .append(grade(securityScore)).append("</span><span class=\"sub\">").append(securityScore).append("/100</span></div>")
-                .append("<div class=\"card\"><label>FILES ANALYZED</label><span class=\"value\">")
-                .append(result.scannedFilesCount()).append("</span><span class=\"sub\">Source Files</span></div>")
-                .append("<div class=\"card\"><label>SQLI VULNERABILITIES</label><span class=\"value\">")
-                .append(findings).append("</span><span class=\"sub\">Detected</span></div>")
-                .append("<div class=\"card\"><label>ENGINE COVERAGE</label><span class=\"value\">7</span><span class=\"sub\">Language AST + Taint</span></div></div>")
-                .append("<h2 class=\"section-title\">SEVERITY BREAKDOWN</h2><table><thead><tr><th>Severity</th><th>Count</th><th>Status</th></tr></thead><tbody>");
-        for (String severity : List.of("CRITICAL", "HIGH", "MEDIUM", "LOW")) {
-            long count = result.findings().stream()
-                    .filter(finding -> severity.equalsIgnoreCase(finding.severity())).count();
-            html.append("<tr><td>").append(severity).append("</td><td>").append(count)
-                    .append("</td><td>").append(count == 0 ? "None detected" : "Review required")
-                    .append("</td></tr>");
-        }
-        html.append("<tr><td><strong>TOTAL</strong></td><td><strong>").append(findings)
-                .append("</strong></td><td>").append(findings == 0 ? "Verified clean" : "Remediation required")
-                .append("</td></tr></tbody></table><div class=\"seal\">Verified Locally with Zero Code Retention | ZeroFlaw Security Engine by AMUX</div>")
-                .append("<div class=\"footer\">ZeroFlaw by AMUX | Official Application Security Audit | Page 1 of ")
-                .append(findings + 1).append("</div></section></div></div></main>");
-        for (int index = 0; index < result.findings().size(); index++) {
-            CliFinding finding = result.findings().get(index);
-            html.append("<article class=\"page\"><div class=\"frame\"><div class=\"inner dossier\">")
-                    .append("<h2 class=\"section-title\">DETAILED REMEDIATION DOSSIER</h2><section class=\"finding\"><div class=\"finding-head\">")
-                    .append(escape(valueOrNone(finding.severity()))).append(" | Rule: ")
-                    .append(escape(valueOrNone(finding.ruleId()))).append(" | Sink: ")
-                    .append(escape(valueOrNone(finding.sink()))).append("</div><div class=\"field\"><strong>File:</strong> ")
-                    .append(escape(valueOrNone(finding.filePath()))).append(" (Line ")
-                    .append(finding.lineNumber()).append(")</div><div class=\"field impact\"><strong>Impact:</strong> ")
-                    .append(escape(issueExplanation(finding))).append("</div><div class=\"field\"><strong>Vulnerable Code</strong></div><pre class=\"vulnerable\">")
-                    .append(escape(valueOrNone(finding.snippet()))).append("</pre><div class=\"field\"><strong>Parameterized Fix</strong></div><pre class=\"fix\">")
-                    .append(escape(valueOrNone(finding.parameterizedFix()))).append("</pre></section>")
-                    .append("<div class=\"footer\">ZeroFlaw by AMUX | Official Application Security Audit | Page ")
-                    .append(index + 2).append(" of ").append(findings + 1).append("</div>")
-                    .append("</div></div></article>");
-        }
-        return html.append("</body></html>").toString();
-    }
-
     static void writePdf(ScanResult result, Path output) throws IOException {
-        PdfCanvas canvas = new PdfCanvas();
+        ExecutivePdfCanvas canvas = new ExecutivePdfCanvas();
         canvas.certificate(result);
         for (int index = 0; index < result.findings().size(); index++) {
             canvas.finding(index + 1, result.findings().get(index));
@@ -600,11 +555,21 @@ public final class ZeroFlawCli implements Runnable {
                 + " without parameterized bindings, allowing query logic to be altered.";
     }
 
-    private static String auditId(ScanResult result) {
+    static String auditId(ScanResult result) {
         String date = DateTimeFormatter.ofPattern("yyyyMMdd").withZone(ZoneOffset.UTC)
                 .format(result.scannedAt());
         int suffix = Math.floorMod(result.scanId() == null ? 0 : result.scanId().hashCode(), 65536);
         return "ZF-" + date + "-" + String.format(Locale.ROOT, "%04X", suffix);
+    }
+
+    private static String sha256(ScanResult result) throws IOException {
+        try {
+            byte[] fingerprint = MessageDigest.getInstance("SHA-256")
+                    .digest(JSON.writeValueAsBytes(result));
+            return HexFormat.of().formatHex(fingerprint);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is unavailable in this Java runtime", exception);
+        }
     }
 
     private static byte[] serializePdf(List<String> pageStreams) throws IOException {
@@ -634,7 +599,7 @@ public final class ZeroFlawCli implements Runnable {
             int pageObject = 7 + index * 2;
             int contentObject = pageObject + 1;
             objects.set(pageObject, ascii("<< /Type /Page /Parent 2 0 R "
-                    + "/MediaBox [0 0 595 842] "
+                    + "/MediaBox [0 0 842 595] "
                     + "/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> "
                     + "/Contents " + contentObject + " 0 R >>"));
             byte[] stream = ascii(pageStreams.get(index));
@@ -719,6 +684,396 @@ public final class ZeroFlawCli implements Runnable {
 
     private static String pdfValue(String value) {
         return value == null || value.isBlank() ? "(none)" : value;
+    }
+
+    private static final class ExecutivePdfCanvas {
+        private static final float WIDTH = 842;
+        private static final float HEIGHT = 595;
+        private static final String BLUE = "0.024 0.373 0.941";
+        private static final String INK = "0.067 0.071 0.078";
+        private static final String SLATE = "0.294 0.333 0.388";
+        private static final String MUTED = "0.420 0.447 0.502";
+        private static final String LIGHT = "0.957 0.965 0.976";
+        private static final String BORDER = "0.886 0.910 0.941";
+        private static final String GREEN = "0.063 0.725 0.506";
+        private static final String RED = "0.898 0.282 0.302";
+        private static final String AMBER = "0.851 0.467 0.024";
+        private static final String STEEL = "0.278 0.333 0.412";
+        private static final String WHITE = "1 1 1";
+        private final List<String> pages = new ArrayList<>();
+        private StringBuilder stream;
+        private int pageNumber;
+        private float y;
+
+        private void certificate(ScanResult result) throws IOException {
+            startPage(false);
+            shield(42, 552, 38, BLUE);
+            text("F2", 18, 98, 549, INK, "ZeroFlaw by AMUX");
+            text("F1", 7, 98, 532, SLATE, "OFFICIAL SQL INJECTION SECURITY CERTIFICATE");
+            roundRect(528, 503, 284, 70, 8, LIGHT, BORDER);
+            text("F2", 6.5f, 542, 557, MUTED, "REPORT ID");
+            text("F3", 7.5f, 542, 544, INK, auditId(result));
+            text("F2", 6.5f, 684, 557, MUTED, "BRANCH");
+            drawTextFitted("F3", 7.5f, 684, 544, INK, pdfValue(result.branch()), 114);
+            text("F2", 6.5f, 542, 528, MUTED, "GENERATED AT (UTC)");
+            text("F3", 7, 542, 515, INK,
+                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss 'UTC'")
+                            .withZone(ZoneOffset.UTC).format(result.scannedAt()));
+            line(30, 495, 812, 495, BLUE, 1);
+
+            drawStatusAndMetrics(result);
+            drawExecutiveSummary(result);
+            drawIntegrity(result);
+            finishPage();
+        }
+
+        private void drawStatusAndMetrics(ScanResult result) {
+            boolean clean = result.findings().isEmpty();
+            String status = clean ? "VERIFIED ZERO SQL INJECTION VULNERABILITIES"
+                    : "VULNERABLE - ACTION REQUIRED";
+            int currentScore = score(result.findings().size());
+            String statusColor = clean ? GREEN : RED;
+            roundRect(30, 351, 782, 130, 12, WHITE, BORDER);
+            roundRect(46, 449, clean ? 218 : 174, 24, 12, statusColor, null);
+            centered("F2", 7, clean ? 155 : 133, 458, WHITE, status);
+
+            float[] dividers = {233.5f, 421, 608.5f};
+            for (float divider : dividers) {
+                line(divider, 378, divider, 435, BORDER, 1);
+            }
+
+            text("F2", 6.5f, 58, 430, MUTED, "SECURITY SCORE");
+            text("F2", 22, 58, 404, INK, Integer.toString(currentScore));
+            text("F1", 7, 58, 382, SLATE,
+                    currentScore + " / 100 - Grade " + grade(currentScore));
+
+            text("F2", 6.5f, 246, 430, MUTED, "REPOSITORY");
+            drawTextFitted("F2", 12, 246, 404, INK, pdfValue(result.repoName()), 166);
+            drawTextFitted("F1", 7.5f, 246, 382, SLATE,
+                    "Branch: " + pdfValue(result.branch()), 166);
+
+            text("F2", 6.5f, 433, 430, MUTED, "FILES SCANNED");
+            text("F2", 17, 433, 404, INK, Integer.toString(result.scannedFilesCount()));
+            text("F1", 7.5f, 433, 382, SLATE, "Source files analyzed");
+
+            text("F2", 6.5f, 621, 430, MUTED, "ENGINE");
+            text("F2", 12, 621, 404, INK, "7-Language");
+            text("F1", 7.5f, 621, 382, SLATE, "AST + taint analysis");
+        }
+
+        private void drawExecutiveSummary(ScanResult result) {
+            roundRect(30, 207, 380, 139, 10, WHITE, BORDER);
+            roundRect(422, 207, 390, 139, 10, WHITE, BORDER);
+            text("F2", 10, 47, 325, INK, "EXECUTIVE SUMMARY");
+            text("F1", 8, 47, 307, SLATE, result.findings().isEmpty()
+                    ? "No SQL injection vulnerabilities were detected in the scanned source."
+                    : result.findings().size() + " SQL injection finding(s) require remediation.");
+            roundRect(45, 237, 350, 52, 7, LIGHT, BORDER);
+            lockIcon(60, 259, BLUE);
+            drawWrapped("F1", 7.5f, 79, 275, SLATE,
+                    "100% local code analysis; zero code retention. Anonymized "
+                            + "finding metadata may be synced.", 48, 10, 3);
+
+            text("F2", 10, 439, 325, INK, "SEVERITY SUMMARY");
+            String[] levels = {"HIGH", "MEDIUM", "LOW", "INFO"};
+            String[] colors = {RED, AMBER, BLUE, STEEL};
+            for (int index = 0; index < levels.length; index++) {
+                String level = levels[index];
+                long count = result.findings().stream().filter(finding ->
+                        level.equalsIgnoreCase(finding.severity())).count();
+                float x = 440 + index * 89;
+                roundRect(x, 274, 76, 25, 12, colors[index], null);
+                centered("F2", 7, x + 38, 283, WHITE, level);
+                centered("F2", 12, x + 38, 250, INK, Long.toString(count));
+            }
+            text("F1", 8, 440, 229, SLATE, "Findings grouped by verified severity");
+        }
+
+        private void drawIntegrity(ScanResult result) throws IOException {
+            roundRect(30, 74, 617, 82, 9, LIGHT, BORDER);
+            text("F2", 8, 48, 137, INK, "SHA-256 VERIFICATION HASH");
+            keyIcon(52, 109, BLUE);
+            drawTextFitted("F3", 8, 78, 109, INK, sha256(result), 548);
+            text("F1", 7, 78, 91, SLATE, "Fingerprint covers the exact local scan result.");
+            seal(752, 115, 36);
+        }
+
+        private void finding(int number, CliFinding finding) {
+            startPage(true);
+            beginFindingPanel();
+            String severity = valueOrNone(finding.severity()).toUpperCase(Locale.ROOT);
+            String color = switch (severity) {
+                case "HIGH", "CRITICAL" -> RED;
+                case "MEDIUM" -> AMBER;
+                case "LOW" -> BLUE;
+                default -> STEEL;
+            };
+            roundRect(48, y - 25, 105, 20, 10, color, null);
+            text("F2", 7, 60, y - 18, WHITE, severity + " SEVERITY");
+            drawTextFitted("F2", 11, 169, y - 18, INK,
+                    "Finding " + number + " - " + pdfValue(finding.ruleId()), 626);
+            y -= 42;
+            drawField("FILE & LINE", pdfValue(finding.filePath()) + " (Line "
+                    + finding.lineNumber() + ")");
+            ensureFindingSpace(25);
+            roundRect(48, y - 19, 110, 17, 8, LIGHT, BORDER);
+            drawTextFitted("F2", 7, 57, y - 13, SLATE,
+                    "SINK: " + pdfValue(finding.sink()), 92);
+            y -= 29;
+            drawParagraph("WHY IT IS UNSAFE",
+                    "Untrusted input may influence SQL executed by " + pdfValue(finding.sink())
+                            + " without parameterized bindings, allowing query logic to be altered.");
+            drawCodeBox("EXPLOIT VECTOR", pdfValue(finding.vulnerableExpression()));
+            drawCodeBox("RECOMMENDED PARAMETERIZED FIX", pdfValue(finding.parameterizedFix()));
+            finishPage();
+        }
+
+        private void drawField(String label, String value) {
+            ensureFindingSpace(38);
+            text("F2", 7, 49, y, SLATE, label);
+            List<String> lines = wrapPdfText(value, 118);
+            y -= 12;
+            drawLines(lines, "F1", 8, INK, 49, 9);
+            y -= 4;
+        }
+
+        private void drawParagraph(String label, String value) {
+            ensureFindingSpace(42);
+            text("F2", 7, 49, y, SLATE, label);
+            y -= 12;
+            drawLines(wrapPdfText(value, 118), "F1", 8, INK, 49, 9);
+            y -= 5;
+        }
+
+        private void drawLines(List<String> lines, String font, float size,
+                               String color, float x, float leading) {
+            for (String line : lines) {
+                if (y < 95) {
+                    finishPage();
+                    startPage(true);
+                    beginFindingPanel();
+                    text("F2", 8, 49, y, INK, "FINDING DETAILS - CONTINUED");
+                    y -= 16;
+                }
+                text(font, size, x, y, color, line);
+                y -= leading;
+            }
+        }
+
+        private void drawCodeBox(String label, String code) {
+            List<String> codeLines = new ArrayList<>();
+            String[] sourceLines = code.split("\\R", -1);
+            for (int index = 0; index < sourceLines.length; index++) {
+                List<String> wrapped = wrapPdfText(sourceLines[index], 108);
+                for (String line : wrapped) {
+                    codeLines.add(String.format(Locale.ROOT, "%2d  %s", index + 1, line));
+                }
+            }
+            int offset = 0;
+            boolean first = true;
+            while (offset < codeLines.size()) {
+                if (y < 150) {
+                    finishPage();
+                    startPage(true);
+                    beginFindingPanel();
+                    y = 470;
+                    first = false;
+                }
+                int count = Math.min(codeLines.size() - offset,
+                        Math.max(1, (int) ((y - 126) / 10)));
+                float height = 42 + count * 10;
+                roundRect(45, y - height, 750, height, 7, LIGHT, BORDER);
+                text("F2", 7, 59, y - 17, MUTED,
+                        first ? label : label + " - CONTINUED");
+                for (int line = 0; line < count; line++) {
+                    text("F3", 7, 59, y - 35 - line * 10, INK, codeLines.get(offset++));
+                }
+                y -= height + 8;
+                first = false;
+            }
+        }
+
+        private void ensureFindingSpace(float required) {
+            if (y - required >= 84) {
+                return;
+            }
+            finishPage();
+            startPage(true);
+            beginFindingPanel();
+            text("F2", 8, 49, y, INK, "FINDING DETAILS - CONTINUED");
+            y -= 16;
+        }
+
+        private List<String> finish() {
+            finishPage();
+            return pages.stream().map(page -> page.replace("{{TOTAL}}",
+                    Integer.toString(pages.size()))).toList();
+        }
+
+        private void startPage(boolean detail) {
+            pageNumber++;
+            stream = new StringBuilder();
+            frame();
+            if (detail) {
+                text("F2", 8, 30, 552, INK, "ZeroFlaw by AMUX");
+                text("F1", 7, 690, 552, SLATE, "REMEDIATION DOSSIER");
+                line(30, 539, 812, 539, BORDER, 0.8f);
+                y = 515;
+            }
+        }
+
+        private void beginFindingPanel() {
+            roundRect(30, 70, 782, 425, 10, WHITE, BORDER);
+            y = 466;
+        }
+
+        private void finishPage() {
+            if (stream == null) return;
+            line(30, 40, 812, 40, BORDER, 0.6f);
+            text("F1", 6.5f, 30, 25, SLATE,
+                    "Confidential client delivery | Automated static application security testing");
+            text("F1", 7, 751, 25, SLATE, "Page " + pageNumber + " of {{TOTAL}}");
+            pages.add(stream.toString());
+            stream = null;
+        }
+
+        private void frame() {
+            rectangle(0, 0, WIDTH, HEIGHT, WHITE, null);
+            rectangle(0, HEIGHT - 6, WIDTH, 6, BLUE, null);
+            roundRect(18, 18, WIDTH - 36, HEIGHT - 36, 10, WHITE, BORDER);
+        }
+
+        private void shield(float x, float y, float size, String color) {
+            float scale = size / 38f;
+            float left = x;
+            float bottom = y - size;
+            stream.append(color).append(" rg ")
+                    .append(left + 19 * scale).append(' ').append(y).append(" m ")
+                    .append(left + 36 * scale).append(' ').append(y - 6 * scale).append(" l ")
+                    .append(left + 34 * scale).append(' ').append(y - 23 * scale).append(" l ")
+                    .append(left + 19 * scale).append(' ').append(bottom).append(" l ")
+                    .append(left + 4 * scale).append(' ').append(y - 23 * scale).append(" l ")
+                    .append(left + 2 * scale).append(' ').append(y - 6 * scale).append(" l h f\n");
+            stream.append(WHITE).append(" RG 1.5 w ")
+                    .append(left + 10 * scale).append(' ').append(y - 19 * scale).append(" m ")
+                    .append(left + 16 * scale).append(' ').append(y - 25 * scale).append(" l ")
+                    .append(left + 28 * scale).append(' ').append(y - 12 * scale).append(" l S\n");
+        }
+
+        private void lockIcon(float x, float y, String color) {
+            roundRect(x, y - 11, 13, 10, 2, color, null);
+            stream.append(color).append(" RG 1.5 w ")
+                    .append(x + 3).append(' ').append(y - 1).append(" m ")
+                    .append(x + 3).append(' ').append(y + 3).append(" l ")
+                    .append(x + 10).append(' ').append(y + 3).append(" l ")
+                    .append(x + 10).append(' ').append(y - 1).append(" l S\n");
+        }
+
+        private void keyIcon(float x, float y, String color) {
+            circle(x, y, 5, color, 1.5f);
+            line(x + 5, y, x + 16, y, color, 2);
+            line(x + 12, y, x + 12, y - 4, color, 1.5f);
+            line(x + 15, y, x + 15, y - 3, color, 1.5f);
+        }
+
+        private void seal(float x, float y, float radius) {
+            circle(x, y, radius, BLUE, 1.5f);
+            circle(x, y, radius - 4, BORDER, 0.8f);
+            centered("F2", Math.max(4, radius / 5), x, y + 2, INK, "VERIFIED");
+            centered("F2", Math.max(4, radius / 5), x, y - 5, BLUE, "AMUX");
+        }
+
+        private void drawWrapped(String font, float size, float x, float baseline,
+                                 String color, String value, int width, float leading, int maxLines) {
+            List<String> lines = wrapPdfText(value, width);
+            for (int index = 0; index < Math.min(maxLines, lines.size()); index++) {
+                text(font, size, x, baseline - index * leading, color, lines.get(index));
+            }
+        }
+
+        private void drawTextFitted(String font, float size, float x, float baseline,
+                                    String color, String value, float maxWidth) {
+            String safe = pdfText(value);
+            float fitted = Math.min(size, maxWidth / Math.max(1, safe.length()) / 0.6f);
+            text(font, fitted, x, baseline, color, safe);
+        }
+
+        private void centered(String font, float size, float x, float baseline,
+                              String color, String value) {
+            String safe = pdfText(value);
+            text(font, size, x - safe.length() * size * 0.25f, baseline, color, safe);
+        }
+
+        private void text(String font, float size, float x, float y, String color, String value) {
+            stream.append("BT /").append(font).append(' ').append(size).append(" Tf ")
+                    .append(color).append(" rg ").append(x).append(' ').append(y)
+                    .append(" Td (").append(pdfLiteral(value)).append(") Tj ET\n");
+        }
+
+        private void rectangle(float x, float y, float width, float height,
+                               String fill, String stroke) {
+            stream.append(fill).append(" rg ").append(x).append(' ').append(y).append(' ')
+                    .append(width).append(' ').append(height).append(" re f\n");
+            if (stroke != null) {
+                stream.append(stroke).append(" RG ").append(x).append(' ').append(y).append(' ')
+                        .append(width).append(' ').append(height).append(" re S\n");
+            }
+        }
+
+        private void roundRect(float x, float y, float width, float height, float radius,
+                               String fill, String stroke) {
+            float k = 0.5522848f * radius;
+            stream.append(fill).append(" rg ")
+                    .append(x + radius).append(' ').append(y).append(" m ")
+                    .append(x + width - radius).append(' ').append(y).append(" l ")
+                    .append(x + width - radius + k).append(' ').append(y).append(' ')
+                    .append(x + width).append(' ').append(y + radius - k).append(' ')
+                    .append(x + width).append(' ').append(y + radius).append(" c ")
+                    .append(x + width).append(' ').append(y + height - radius).append(" l ")
+                    .append(x + width).append(' ').append(y + height - radius + k).append(' ')
+                    .append(x + width - radius + k).append(' ').append(y + height).append(' ')
+                    .append(x + width - radius).append(' ').append(y + height).append(" c ")
+                    .append(x + radius).append(' ').append(y + height).append(" l ")
+                    .append(x + radius - k).append(' ').append(y + height).append(' ')
+                    .append(x).append(' ').append(y + height - radius + k).append(' ')
+                    .append(x).append(' ').append(y + height - radius).append(" c ")
+                    .append(x).append(' ').append(y + radius).append(" l ")
+                    .append(x).append(' ').append(y + radius - k).append(' ')
+                    .append(x + radius - k).append(' ').append(y).append(' ')
+                    .append(x + radius).append(' ').append(y).append(" c h ");
+            if (stroke != null) {
+                stream.append(stroke).append(" RG B\n");
+            } else {
+                stream.append("f\n");
+            }
+        }
+
+        private void circle(float x, float y, float radius, String color, float lineWidth) {
+            float k = 0.5522848f * radius;
+            stream.append(color).append(lineWidth == 0 ? " rg " : " RG ")
+                    .append(lineWidth == 0 ? "" : lineWidth + " w ")
+                    .append(x + radius).append(' ').append(y).append(" m ")
+                    .append(x + radius).append(' ').append(y + k).append(' ')
+                    .append(x + k).append(' ').append(y + radius).append(' ')
+                    .append(x).append(' ').append(y + radius).append(" c ")
+                    .append(x - k).append(' ').append(y + radius).append(' ')
+                    .append(x - radius).append(' ').append(y + k).append(' ')
+                    .append(x - radius).append(' ').append(y).append(" c ")
+                    .append(x - radius).append(' ').append(y - k).append(' ')
+                    .append(x - k).append(' ').append(y - radius).append(' ')
+                    .append(x).append(' ').append(y - radius).append(" c ")
+                    .append(x + k).append(' ').append(y - radius).append(' ')
+                    .append(x + radius).append(' ').append(y - k).append(' ')
+                    .append(x + radius).append(' ').append(y).append(" c ")
+                    .append(lineWidth == 0 ? "f\n" : "S\n");
+        }
+
+        private void line(float x1, float y1, float x2, float y2,
+                          String color, float width) {
+            stream.append(color).append(" RG ").append(width).append(" w ")
+                    .append(x1).append(' ').append(y1).append(" m ")
+                    .append(x2).append(' ').append(y2).append(" l S\n");
+        }
     }
 
     private static final class PdfCanvas {
@@ -1022,11 +1377,6 @@ public final class ZeroFlawCli implements Runnable {
         if (score >= 70) return "C";
         if (score >= 60) return "D";
         return "F";
-    }
-
-    static String escape(String text) {
-        return text == null ? "" : text.replace("&", "&amp;").replace("<", "&lt;")
-                .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
     }
 
     static String md(String text) {
