@@ -32,16 +32,25 @@ function formatMB(bytes) {
 }
 
 function renderProgress(downloaded, total) {
+  const isTty = Boolean(process.stderr.isTTY)
+  const prefix = isTty ? '\r\x1b[K' : '\r'
+
   if (!total || total <= 0) {
-    process.stderr.write(`\rDownloading ZeroFlaw CLI... ${formatMB(downloaded)} MB`)
+    process.stderr.write(`${prefix}Downloading ZeroFlaw... ${formatMB(downloaded)} MB`)
     return
   }
+
   const ratio = Math.min(1, downloaded / total)
   const percent = Math.floor(ratio * 100)
-  const width = 24
+  const width = 16
   const filled = Math.round(width * ratio)
-  const bar = '='.repeat(filled) + (filled < width ? '>' : '') + ' '.repeat(Math.max(0, width - filled - (filled < width ? 1 : 0)))
-  process.stderr.write(`\rDownloading ZeroFlaw CLI [${bar}] ${percent}% (${formatMB(downloaded)} / ${formatMB(total)} MB)`)
+  const arrow = filled < width ? '>' : ''
+  const empty = Math.max(0, width - filled - (filled < width ? 1 : 0))
+  const bar = '='.repeat(filled) + arrow + ' '.repeat(empty)
+
+  process.stderr.write(
+    `${prefix}Downloading ZeroFlaw [${bar}] ${percent}% (${formatMB(downloaded)}/${formatMB(total)} MB)`
+  )
 }
 
 function downloadWithRetry(url, destination, redirectsLeft = 5, retriesLeft = 3) {
