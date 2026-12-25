@@ -91,21 +91,26 @@ class ZeroFlawCliTest {
             assertThat(exitCode).isZero();
             assertThat(Files.size(output)).isPositive();
             if (format.equals("md")) assertThat(Files.readString(output)).contains("Security Audit Report");
-            if (format.equals("html")) assertThat(Files.readString(output)).contains("<html");
+            if (format.equals("html")) assertThat(Files.readString(output))
+                    .contains("<html", "ZEROFLAW", "POWERED BY AMUX",
+                            "CERTIFICATE OF SECURITY AUDIT", "SECURITY GRADE",
+                            "ACTION REQUIRED - REMEDIATION REPORT", "SEVERITY BREAKDOWN");
             if (format.equals("pdf")) {
                 byte[] bytes = Files.readAllBytes(output);
                 assertThat(bytes).startsWith(
                         "%PDF-1.4".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
                 PdfReader reader = new PdfReader(bytes);
                 try {
-                    String text = new PdfTextExtractor(reader).getTextFromPage(1);
-                    assertThat(text).contains("ZeroFlaw Security Audit Report",
-                            "REPOSITORY NAME", "acme/sample", "BRANCH", "main",
-                            "SCAN TIMESTAMP", "FILES SCANNED", "SECURITY SCORE & GRADE",
-                            "85/100 (B)", "HIGH", "MEDIUM", "LOW", "TOTAL",
-                            "src/user.js", "Line Number: 12", "SQLI-001", "Sink: query",
-                            "Vulnerable Snippet", "db.query(sql);",
-                            "Parameterized Query Remediation", "await db.query");
+                    StringBuilder reportText = new StringBuilder();
+                    for (int page = 1; page <= reader.getNumberOfPages(); page++) {
+                        reportText.append(new PdfTextExtractor(reader).getTextFromPage(page)).append('\n');
+                    }
+                    assertThat(reportText.toString()).contains("ZEROFLAW", "P O W E R E D   B Y   A M U X",
+                            "CERTIFICATE OF SECURITY AUDIT", "Audit ID: ZF-", "acme/sample",
+                            "Branch: main", "SECURITY GRADE", "85/100 (B)", "HIGH",
+                            "MEDIUM", "LOW", "TOTAL", "src/user.js", "Line Number: 12",
+                            "SQLI-001", "Sink: query", "VULNERABLE CODE", "db.query(sql);",
+                            "PARAMETERIZED QUERY REMEDIATION / FIX", "await db.query");
                 } finally {
                     reader.close();
                 }
@@ -143,8 +148,8 @@ class ZeroFlawCliTest {
             for (int page = 1; page <= reader.getNumberOfPages(); page++) {
                 text.append(new PdfTextExtractor(reader).getTextFromPage(page)).append('\n');
             }
-            assertThat(text.toString()).contains("Detailed Findings",
-                    "src/LongFinding-5.java", "Parameterized Query Remediation");
+            assertThat(text.toString()).contains("REMEDIATION DOSSIER",
+                    "src/LongFinding-5.java", "PARAMETERIZED QUERY REMEDIATION / FIX");
         } finally {
             reader.close();
         }

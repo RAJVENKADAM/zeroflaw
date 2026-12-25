@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZeroFlaw by AMUX | Application Security Audit Certificate</title>
+<style>
+:root{color-scheme:light;--navy:#0B1120;--indigo:#4F46E5;--gold:#D97706;--ink:#172033;--muted:#64748B}
+*{box-sizing:border-box}body{margin:0;padding:32px;background:#E9EDF5;color:var(--ink);font:15px/1.55 Inter,Segoe UI,Arial,sans-serif}
+.page{position:relative;max-width:1050px;margin:0 auto 28px;padding:20px;background:#fff;box-shadow:0 18px 55px #0b112033}
+.frame{border:7px solid var(--navy);padding:6px}.inner{border:2px solid var(--indigo);min-height:720px}
+.certificate{border-color:var(--gold)}.banner{display:flex;justify-content:space-between;gap:24px;padding:30px 34px;background:var(--navy);color:#fff}
+.brand{font-size:30px;line-height:1;font-weight:850;letter-spacing:.13em}.powered{margin-top:9px;font-size:11px;letter-spacing:.25em;color:#C7D2FE}
+.badge{text-align:right;font-size:13px;font-weight:750;letter-spacing:.12em}.badge small{display:block;margin-top:8px;font-weight:400;letter-spacing:0;color:#CBD5E1}
+.body{padding:30px 38px}.statement{max-width:760px;margin:0 auto 25px;text-align:center;color:#475569;font-size:15px}
+.repo{text-align:center;font-size:30px;line-height:1.2;overflow-wrap:anywhere;margin:8px 0}.branch{text-align:center;color:var(--muted);margin:8px 0 18px}
+.status{width:max-content;max-width:100%;margin:0 auto 28px;padding:9px 16px;border-radius:999px;color:#fff;text-align:center;font-size:12px;font-weight:800;letter-spacing:.05em}
+.clean{background:#059669}.action{background:#B45309}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:25px 0}
+.card{min-height:112px;padding:16px 12px;border:1px solid #CBD5E1;border-top:4px solid var(--indigo);background:#F8FAFC;text-align:center}
+.card label{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted)}.value{display:block;margin-top:10px;font-size:22px;font-weight:800}
+.sub{display:block;color:var(--muted);font-size:12px}.section-title{margin:28px 0 10px;font-size:14px;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #E2E8F0}th{background:var(--navy);color:#fff;font-size:11px;letter-spacing:.08em}
+tbody tr:nth-child(even){background:#F8FAFC}.seal{margin:26px 0 4px;padding:16px;border:1px solid #CBD5E1;text-align:center;color:#475569;font-size:12px}
+.finding{margin:20px 0;padding:18px;border:1px solid #CBD5E1;border-radius:10px;break-inside:avoid;background:#fff}
+.finding-head{margin:-18px -18px 14px;padding:12px 16px;background:var(--navy);color:white;border-radius:9px 9px 0 0;font-weight:750}
+.field{margin:9px 0;overflow-wrap:anywhere}.field strong{color:#334155}.impact{white-space:pre-wrap}
+pre{margin:8px 0 12px;padding:13px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.vulnerable{background:#FEF2F2;color:#7F1D1D}.fix{background:#ECFDF5;color:#064E3B}
+.footer{margin-top:24px;padding:12px;border-top:1px solid #CBD5E1;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:720px){body{padding:10px}.page{padding:9px}.frame{border-width:4px}.banner{padding:22px;display:block}.badge{text-align:left;margin-top:20px}
+.body{padding:20px 16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.repo{font-size:23px}}
+@media print{body{padding:0;background:white}.page{max-width:none;margin:0;padding:0;box-shadow:none;page-break-after:always}.page:last-child{page-break-after:auto}
+.finding{break-inside:avoid}.inner{min-height:0}}
+</style></head><body>
+<main class="page"><div class="frame certificate"><div class="inner"><header class="banner"><div><div class="brand">ZEROFLAW</div><div class="powered">POWERED BY AMUX</div></div><div class="badge">CERTIFICATE OF SECURITY AUDIT<small>Audit ID: ZF-20261225-8F77<br>UTC: 2026-12-25T01:29:33.154133Z</small></div></header><section class="body"><p class="statement">This certifies that the application repository below underwent local static AST &amp; taint-flow SQL Injection security verification using the ZeroFlaw Engine by AMUX.</p><h1 class="repo">RAJVENKADAM/zeroflaw-core</h1><p class="branch">Branch: main</p><div class="status action">ACTION REQUIRED - REMEDIATION REPORT</div><div class="cards"><div class="card"><label>SECURITY GRADE</label><span class="value">B</span><span class="sub">85/100</span></div><div class="card"><label>FILES ANALYZED</label><span class="value">73</span><span class="sub">Source Files</span></div><div class="card"><label>SQLI VULNERABILITIES</label><span class="value">1</span><span class="sub">Detected</span></div><div class="card"><label>ENGINE COVERAGE</label><span class="value">7</span><span class="sub">Language AST + Taint</span></div></div><h2 class="section-title">SEVERITY BREAKDOWN</h2><table><thead><tr><th>Severity</th><th>Count</th><th>Status</th></tr></thead><tbody><tr><td>CRITICAL</td><td>0</td><td>None detected</td></tr><tr><td>HIGH</td><td>1</td><td>Review required</td></tr><tr><td>MEDIUM</td><td>0</td><td>None detected</td></tr><tr><td>LOW</td><td>0</td><td>None detected</td></tr><tr><td><strong>TOTAL</strong></td><td><strong>1</strong></td><td>Remediation required</td></tr></tbody></table><div class="seal">Verified Locally with Zero Code Retention | ZeroFlaw Security Engine by AMUX</div><div class="footer">ZeroFlaw by AMUX | Official Application Security Audit | Page 1 of 2</div></section></div></div></main><article class="page"><div class="frame"><div class="inner dossier"><h2 class="section-title">DETAILED REMEDIATION DOSSIER</h2><section class="finding"><div class="finding-head">HIGH | Rule: SQLI-001 | Sink: query</div><div class="field"><strong>File:</strong> src/test/java/com/amux/zeroflaw/security/sqli/TreeSitterSqliAnalyzerTest.java (Line 178)</div><div class="field impact"><strong>Impact:</strong> Untrusted input may influence SQL executed by query without parameterized bindings, allowing query logic to be altered.</div><div class="field"><strong>Vulnerable Code</strong></div><pre class="vulnerable">        return Stream.of(</pre><div class="field"><strong>Parameterized Fix</strong></div><pre class="fix">String sql = &quot;SELECT * FROM table_name WHERE id = ?&quot;;
+PreparedStatement statement = connection.prepareStatement(sql);
+statement.setObject(1, id);</pre></section><div class="footer">ZeroFlaw by AMUX | Official Application Security Audit | Page 2 of 2</div></div></div></article></body></html>
