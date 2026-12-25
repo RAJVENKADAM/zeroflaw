@@ -46,25 +46,55 @@ function renderProgress(downloaded, total) {
 
 function downloadWithRetry(url, destination, redirectsLeft = 5, retriesLeft = 3) {
   return new Promise((resolve, reject) => {
+    let settled = false
+    let responseStream
+    let output
+
+    const retryOrReject = (error) => {
+      if (settled) return
+      settled = true
+      if (responseStream) responseStream.destroy()
+      if (output) output.destroy()
+      if (retriesLeft === 0) {
+        reject(error)
+        return
+      }
+
+      process.stderr.write(`\nDownload interrupted (${error.message}). Retrying (${retriesLeft} left)...\n`)
+      setTimeout(() => {
+        downloadWithRetry(url, destination, redirectsLeft, retriesLeft - 1).then(resolve, reject)
+      }, 1500)
+    }
+
     const request = https.get(url, { headers: { 'User-Agent': `zeroflaw-cli/${pkg.version}` } }, (response) => {
+      responseStream = response
       if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
         response.resume()
         if (redirectsLeft === 0) {
+          settled = true
           reject(new Error('Too many redirects while downloading the ZeroFlaw binary.'))
           return
         }
         const redirectedUrl = new URL(response.headers.location, url)
         if (redirectedUrl.protocol !== 'https:') {
+          settled = true
           reject(new Error('Refusing an insecure redirect while downloading the ZeroFlaw binary.'))
           return
         }
+        settled = true
         downloadWithRetry(redirectedUrl.toString(), destination, redirectsLeft - 1, retriesLeft).then(resolve, reject)
         return
       }
 
       if (response.statusCode !== 200) {
         response.resume()
-        reject(new Error(`Binary download failed with HTTP ${response.statusCode}.`))
+        const error = new Error(`Binary download failed with HTTP ${response.statusCode}.`)
+        if (response.statusCode === 429 || response.statusCode >= 500) {
+          retryOrReject(error)
+        } else {
+          settled = true
+          reject(error)
+        }
         return
       }
 
@@ -72,7 +102,7 @@ function downloadWithRetry(url, destination, redirectsLeft = 5, retriesLeft = 3)
       let downloadedBytes = 0
       let lastDraw = 0
 
-      const output = fs.createWriteStream(destination, { flags: 'w', mode: 0o755 })
+      output = fs.createWriteStream(destination, { flags: 'w', mode: 0o755 })
 
       response.on('data', (chunk) => {
         downloadedBytes += chunk.length
@@ -85,16 +115,17 @@ function downloadWithRetry(url, destination, redirectsLeft = 5, retriesLeft = 3)
 
       response.pipe(output)
       output.on('finish', () => {
+        if (settled) return
+        settled = true
         renderProgress(downloadedBytes, totalBytes || downloadedBytes)
         process.stderr.write('\n')
         output.close(resolve)
       })
       output.on('error', (error) => {
-        response.destroy()
-        output.close(() => reject(error))
+        retryOrReject(error)
       })
       response.on('error', (error) => {
-        output.close(() => reject(error))
+        retryOrReject(error)
       })
     })
 
@@ -103,14 +134,7 @@ function downloadWithRetry(url, destination, redirectsLeft = 5, retriesLeft = 3)
     })
 
     request.on('error', (error) => {
-      if (retriesLeft > 0) {
-        process.stderr.write(`\nDownload interrupted (${error.message}). Retrying (${retriesLeft} left)...\n`)
-        setTimeout(() => {
-          downloadWithRetry(url, destination, redirectsLeft, retriesLeft - 1).then(resolve, reject)
-        }, 1500)
-      } else {
-        reject(error)
-      }
+      retryOrReject(error)
     })
   })
 }
