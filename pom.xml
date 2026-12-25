@@ -179,7 +179,6 @@
                                 <pattern>com/amux/zeroflaw/cli/fonts/.*\.(deflate|txt)$</pattern>
                             </resourceIncludedPatterns>
                             <buildArgs>
-              <buildArg>-Os</buildArg>
                                 <buildArg>--no-fallback</buildArg>
                                 <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
                                 <buildArg>--initialize-at-run-time=org.treesitter.TSParser,org.treesitter.utils.NativeUtils</buildArg>

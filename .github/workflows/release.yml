@@ -13,7 +13,6 @@ jobs:
   build:
     name: Build ${{ matrix.archive }}
     runs-on: ${{ matrix.runner }}
-    continue-on-error: ${{ matrix.runner == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -50,23 +49,11 @@ jobs:
             SEP=":"
           fi
           CP="target/classes${SEP}$(cat target/cp.txt)"
-          mkdir -p target/agent-fixtures target/clean-fixture
-          printf '%s\n' \
-            'class SqlInjectionExample {' \
-            '  void query(java.sql.Statement statement, String userId) throws Exception {' \
-            '    String sql = "SELECT * FROM users WHERE id = " + userId;' \
-            '    statement.executeQuery(sql);' \
-            '  }' \
-            '}' > target/agent-fixtures/Sample.java
-          printf '%s\n' \
-            'const userId = req.params.id;' \
-            'const query = "SELECT * FROM users WHERE id = " + userId;' \
-            'db.query(query);' > target/agent-fixtures/sample.js
-          printf '%s\n' 'const x = 1;' > target/clean-fixture/clean.js
-          java -agentlib:native-image-agent=config-output-dir=target/native-agent -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli scan target/agent-fixtures || true
-          java -agentlib:native-image-agent=config-merge-dir=target/native-agent -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli report --project target/agent-fixtures --format pdf --out target/agent-report.pdf || true
-          java -agentlib:native-image-agent=config-merge-dir=target/native-agent -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli scan target/clean-fixture || true
-          java -agentlib:native-image-agent=config-merge-dir=target/native-agent -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli certificate --project target/clean-fixture --out target/agent-cert.png || true
+          mkdir -p target/clean-fixture
+          printf '%s\n' 'const clean = true;' > target/clean-fixture/clean.js
+          java -agentlib:native-image-agent=config-output-dir=target/native-agent -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli scan target/clean-fixture
+          java -agentlib:native-image-agent=config-merge-dir=target/native-agent -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli report --project target/clean-fixture --format pdf --out target/agent-report.pdf
+          java -agentlib:native-image-agent=config-merge-dir=target/native-agent -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli certificate --project target/clean-fixture --out target/agent-cert.png
       - name: Compile native CLI
         run: mvn -Pnative -DskipTests native:compile
       - name: Smoke test native CLI (Linux/macOS)
@@ -116,6 +103,12 @@ jobs:
           pattern: zeroflaw-*
           path: release-assets
           merge-multiple: true
+      - name: Verify all platform archives are available
+        shell: bash
+        run: |
+          test -f release-assets/zeroflaw-linux-x64.tar.gz
+          test -f release-assets/zeroflaw-macos-arm64.tar.gz
+          test -f release-assets/zeroflaw-windows-x64.zip
       - uses: softprops/action-gh-release@v2
         with:
           name: ${{ github.ref_name }}
