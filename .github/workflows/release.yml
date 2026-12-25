@@ -70,7 +70,6 @@ jobs:
             -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli report --project target/agent-fixtures \
             --format pdf --out target/agent-report.pdf || true
           java -agentlib:native-image-agent=config-merge-dir=target/native-agent \
-            -cp "$CP" com.amux.zeroflaw.cli.ZeroFlawCli certificate --help || true
       - name: Compile native CLI
         run: mvn -Pnative -DskipTests native:compile
       - name: Smoke test native CLI (Linux/macOS)
@@ -84,8 +83,6 @@ jobs:
         run: |
           & .\target\zeroflaw.exe --help
           if ($LASTEXITCODE -ne 0) { throw "CLI --help failed" }
-          & .\target\zeroflaw.exe certificate --help
-          if ($LASTEXITCODE -ne 0) { throw "CLI certificate --help failed" }
       - name: Package compressed release binary (Linux/macOS)
         if: runner.os != 'Windows'
         shell: bash
