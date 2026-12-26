@@ -16,6 +16,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.when;
 
 class MetricsServiceTest {
     private final MongoTemplate mongoTemplate = mock(MongoTemplate.class);
@@ -41,5 +42,19 @@ class MetricsServiceTest {
         assertThatThrownBy(() -> metricsService.recordScan(-1, 0, 0))
                 .isInstanceOf(IllegalArgumentException.class);
         verify(mongoTemplate, never()).upsert(any(Query.class), any(Update.class), eq(SystemMetrics.class));
+    }
+
+    @Test
+    void getMetricsDegradesToEmptyStatsWhenDocumentMappingFails() {
+        // A stored document written by an older release can fail to map onto the record
+        // (e.g. MissingPrimitiveField/MappingException), which is not a DataAccessException.
+        when(mongoTemplate.findById(SystemMetrics.GLOBAL_ID, SystemMetrics.class))
+                .thenThrow(new org.springframework.data.mapping.MappingException("Parameter must not be null"));
+
+        SystemMetrics metrics = metricsService.getMetrics();
+
+        assertThat(metrics.totalScans()).isZero();
+        assertThat(metrics.npmDownloads()).isZero();
+        assertThat(metrics.latestReleaseTag()).isEmpty();
     }
 }

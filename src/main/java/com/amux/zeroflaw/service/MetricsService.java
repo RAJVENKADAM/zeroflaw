@@ -151,7 +151,11 @@ public class MetricsService {
             SystemMetrics metrics = mongoTemplate.findById(
                     SystemMetrics.GLOBAL_ID, SystemMetrics.class);
             return metrics == null ? SystemMetrics.empty() : metrics;
-        } catch (DataAccessException exception) {
+        } catch (RuntimeException exception) {
+            // Reading metrics must never take down the public stats endpoint. A stored
+            // document written by an older release can fail to map onto this record
+            // (missing primitive fields raise MappingException, which is not a
+            // DataAccessException), so degrade to safe zero-defaults instead of a 500.
             logger.warn("Unable to read system metrics; returning empty stats", exception);
             return SystemMetrics.empty();
         }
