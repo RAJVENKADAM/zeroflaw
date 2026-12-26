@@ -1,0 +1,62 @@
+[
+  {
+    "name": "com.amux.zeroflaw.cli.ZeroFlawCli$CliFinding",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.cli.ZeroFlawCli$ScanResult",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.cli.ZeroFlawCli$Config",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.cli.ZeroFlawCli$GitRepository",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.cli.ZeroFlawCli$Connect",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.cli.ZeroFlawCli$Scan",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.cli.ZeroFlawCli$Report",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.cli.ZeroFlawCli$Certificate",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.cli.ZeroFlawCli$ExecutivePdfCanvas",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.amux.zeroflaw.cli.ZeroFlawCli$PdfCanvas",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  }
+]
