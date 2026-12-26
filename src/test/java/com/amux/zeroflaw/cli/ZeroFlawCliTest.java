@@ -305,6 +305,32 @@ class ZeroFlawCliTest {
     }
 
     @Test
+    void telemetryBaseUrlPrefersConnectedConfigThenCorrectedDefault() throws Exception {
+        String previousHome = System.getProperty("zeroflaw.home");
+        Path home = Files.createTempDirectory("zeroflaw-home");
+        try {
+            System.setProperty("zeroflaw.home", home.toString());
+            // No saved config and no env override -> the corrected production host.
+            assertThat(ZeroFlawCli.telemetryBaseUrl())
+                    .isEqualTo("https://zeroflaw-core.onrender.com");
+
+            // A saved connect config wins so telemetry reaches the connected backend.
+            ZeroFlawCli.saveConfig(new ZeroFlawCli.Config(
+                    "https://example.onrender.com", "token", "owner/repo",
+                    "https://github.com/owner/repo.git", "main",
+                    java.time.Instant.parse("2026-01-01T00:00:00Z")));
+            assertThat(ZeroFlawCli.telemetryBaseUrl())
+                    .isEqualTo("https://example.onrender.com");
+        } finally {
+            if (previousHome == null) {
+                System.clearProperty("zeroflaw.home");
+            } else {
+                System.setProperty("zeroflaw.home", previousHome);
+            }
+        }
+    }
+
+    @Test
     void cliExportersContainNoDesktopOrAwtDependencies() throws Exception {
             Path cliSources = Path.of("src", "main", "java", "com", "amux", "zeroflaw", "cli");
             try (var sourceFiles = Files.list(cliSources)) {

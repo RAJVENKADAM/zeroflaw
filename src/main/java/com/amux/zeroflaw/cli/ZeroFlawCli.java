@@ -62,10 +62,9 @@ public final class ZeroFlawCli implements Runnable {
     /**
      * Production Render API used only for anonymous, aggregate telemetry.
      * Override with {@code ZEROFLAW_API_URL}; set it to an empty string to
-     * disable telemetry entirely. Swap the placeholder subdomain once the
-     * Render service is named.
+     * disable telemetry entirely.
      */
-    static final String DEFAULT_TELEMETRY_API_URL = "https://zeroflaw-api.onrender.com";
+    static final String DEFAULT_TELEMETRY_API_URL = "https://zeroflaw-core.onrender.com";
     static final Pattern REPOSITORY_SLUG
             = Pattern.compile("github\\.com[:/]([^/\\s]+/[^/\\s]+?)(?:\\.git)?/?$");
 
@@ -435,6 +434,32 @@ public final class ZeroFlawCli implements Runnable {
     }
 
     /**
+     * Resolves the API base used for anonymous telemetry. Order of precedence:
+     * 1. {@code ZEROFLAW_API_URL} when set (an empty string disables telemetry).
+     * 2. The API URL saved by {@code zeroflaw connect}, so telemetry reaches the
+     *    same backend the user actually connected to.
+     * 3. {@link #DEFAULT_TELEMETRY_API_URL}.
+     */
+    static String telemetryBaseUrl() {
+        String configured = System.getenv("ZEROFLAW_API_URL");
+        if (configured != null) {
+            return configured.trim();
+        }
+        try {
+            Path configPath = userConfig();
+            if (Files.isRegularFile(configPath)) {
+                Config config = JSON.readValue(configPath.toFile(), Config.class);
+                if (config != null && config.apiUrl() != null && !config.apiUrl().isBlank()) {
+                    return config.apiUrl().trim();
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall back to the default host if the saved config cannot be read.
+        }
+        return DEFAULT_TELEMETRY_API_URL;
+    }
+
+    /**
      * Fire-and-forget anonymous telemetry: sends only aggregate event counts to
      * the ZeroFlaw public API. Source code, file paths and repository names are
      * never sent. Any network failure, slow server or offline environment is
@@ -443,8 +468,7 @@ public final class ZeroFlawCli implements Runnable {
      */
     static void sendAnonymousTelemetry(String event, long files, long findings, long durationMs) {
         try {
-            String configured = System.getenv("ZEROFLAW_API_URL");
-            String baseUrl = configured == null ? DEFAULT_TELEMETRY_API_URL : configured.trim();
+            String baseUrl = telemetryBaseUrl();
             if (baseUrl.isEmpty()) {
                 return;
             }
