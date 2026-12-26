@@ -174,6 +174,69 @@ class TreeSitterSqliAnalyzerTest {
         assertThat(analyzer.analyze(source, SupportedLanguage.JAVASCRIPT)).hasSize(1);
     }
 
+    @Test
+    void detectsKnexRawMethodsAndUnsafePrismaRawCalls() {
+        String source = """
+                const sql = "SELECT * FROM users WHERE id = " + req.query.id;
+                knex("users").whereRaw(sql);
+                knex("users").havingRaw(sql);
+                knex("users").orderByRaw(sql);
+                knex.raw(sql);
+                prisma.$queryRawUnsafe(sql);
+                prisma.$executeRawUnsafe(sql);
+                """;
+
+        assertThat(analyzer.analyze(source, SupportedLanguage.JAVASCRIPT))
+                .extracting(RawFinding::sink)
+                .containsExactlyInAnyOrder(
+                        "whereraw", "havingraw", "orderbyraw", "raw",
+                        "$queryrawunsafe", "$executerawunsafe");
+    }
+
+    @Test
+    void doesNotFlagPrismaTaggedTemplate() {
+        String source = """
+                prisma.$queryRaw`SELECT * FROM users WHERE id = ${req.query.id}`;
+                """;
+
+        assertThat(analyzer.analyze(source, SupportedLanguage.JAVASCRIPT)).isEmpty();
+    }
+
+    @Test
+    void detectsSqlBuiltWithStringConcat() {
+        String source = """
+                const sql = "DELETE FROM sessions WHERE token = '".concat(
+                    req.headers.authorization, "'");
+                db.query(sql);
+                """;
+
+        assertThat(analyzer.analyze(source, SupportedLanguage.JAVASCRIPT)).hasSize(1);
+    }
+
+    @Test
+    void doesNotFlagStaticObjectAllowlistLookup() {
+        String source = """
+                const allowed = { name: 'full_name', date: 'created_at' };
+                const col = allowed[req.query.sort] || 'id';
+                const sql = "SELECT * FROM users ORDER BY " + col;
+                db.query(sql);
+                """;
+
+        assertThat(analyzer.analyze(source, SupportedLanguage.JAVASCRIPT)).isEmpty();
+    }
+
+    @Test
+    void doesNotTreatDynamicObjectValuesAsAnAllowlist() {
+        String source = """
+                const allowed = { name: req.query.column };
+                const col = allowed[req.query.sort];
+                const sql = "SELECT * FROM users ORDER BY " + col;
+                db.query(sql);
+                """;
+
+        assertThat(analyzer.analyze(source, SupportedLanguage.JAVASCRIPT)).hasSize(1);
+    }
+
     static Stream<Arguments> formattedSql() {
         return Stream.of(
                 Arguments.of(SupportedLanguage.JAVA, """

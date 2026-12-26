@@ -150,11 +150,17 @@ public final class ZeroFlawCli implements Runnable {
 
         @Override
         public Integer call() throws Exception {
-            Path projectRoot = targetPath.toRealPath();
+            Path target = targetPath.toRealPath();
+            boolean targetIsFile = Files.isRegularFile(target);
+            Path projectRoot = targetIsFile ? target.getParent() : target;
+            if (!Files.isDirectory(projectRoot)) {
+                throw new IllegalArgumentException("Scan target is not a file or directory: " + targetPath);
+            }
             int[] range = parseRange(lines);
             if (range != null && file == null) throw new IllegalArgumentException("--lines requires --file");
 
-            List<Path> files = file == null ? collectFiles(projectRoot)
+            List<Path> files = file == null
+                    ? (targetIsFile ? List.of(target) : collectFiles(projectRoot))
                     : List.of(resolveFile(projectRoot, file));
             List<CliFinding> findings = new ArrayList<>();
             int scannedFiles = 0;
@@ -1456,33 +1462,41 @@ public final class ZeroFlawCli implements Runnable {
             return repository;
         }
 
-        static GitRepository inspect(Path workingDirectory) throws Exception {
-            String remote = git(workingDirectory, "remote", "get-url", "origin");
-            String branch = git(workingDirectory, "rev-parse", "--abbrev-ref", "HEAD");
+        static GitRepository inspect(Path scanPath) throws InterruptedException {
+            java.io.File target = scanPath.toFile().getAbsoluteFile();
+            java.io.File workingDirectory = target.isFile() ? target.getParentFile() : target;
+            if (workingDirectory == null) return new GitRepository(null, null, "unknown");
+            Path root = workingDirectory.toPath();
+            String remote = git(root, "remote", "get-url", "origin");
+            String branch = git(root, "rev-parse", "--abbrev-ref", "HEAD");
             Matcher matcher = REPOSITORY_SLUG.matcher(remote == null ? "" : remote);
             String slug = matcher.find() ? matcher.group(1) : null;
             return new GitRepository(slug, remote,
                     branch == null || branch.isBlank() ? "unknown" : branch);
         }
 
-        static String commitHash(Path root) throws Exception {
+        static String commitHash(Path root) throws InterruptedException {
             String commit = git(root, "rev-parse", "HEAD");
             return commit == null ? "" : commit;
         }
 
-        private static String git(Path root, String... args) throws Exception {
+        private static String git(Path root, String... args) throws InterruptedException {
             List<String> command = new ArrayList<>();
             command.add("git");
             command.addAll(List.of(args));
-            Process process = new ProcessBuilder(command).directory(root.toFile())
-                    .redirectErrorStream(true).start();
-            if (!process.waitFor(5, java.util.concurrent.TimeUnit.SECONDS)) {
-                process.destroyForcibly();
-                throw new IOException("Git command timed out: " + String.join(" ", command));
+            try {
+                Process process = new ProcessBuilder(command).directory(root.toFile())
+                        .redirectErrorStream(true).start();
+                if (!process.waitFor(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                    process.destroyForcibly();
+                    return null;
+                }
+                String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
+                if (process.exitValue() != 0) return null;
+                return output;
+            } catch (IOException ignored) {
+                return null;
             }
-            String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
-            if (process.exitValue() != 0) return null;
-            return output;
         }
     }
 }

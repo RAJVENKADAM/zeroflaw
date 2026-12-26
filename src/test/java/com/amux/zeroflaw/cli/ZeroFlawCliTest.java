@@ -58,6 +58,25 @@ class ZeroFlawCliTest {
     }
 
     @Test
+    void scanAcceptsSingleFilePathOutsideGitRepository() throws Exception {
+        Path project = Files.createDirectory(temporary.resolve("single file project"));
+        Path sourceFile = project.resolve("controller.js");
+        Files.writeString(sourceFile, """
+                const sql = "SELECT * FROM users WHERE id = " + req.query.id;
+                db.query(sql);
+                """);
+
+        int exitCode = new CommandLine(new ZeroFlawCli()).execute("scan", sourceFile.toString());
+
+        assertThat(exitCode).isEqualTo(1);
+        ZeroFlawCli.ScanResult result = ZeroFlawCli.loadScan(project);
+        assertThat(result.scannedFilesCount()).isEqualTo(1);
+        assertThat(result.findings()).hasSize(1);
+        assertThat(result.repoName()).isNull();
+        assertThat(result.branch()).isEqualTo("unknown");
+    }
+
+    @Test
     void cleanParameterizedQueryReturnsZero() throws Exception {
         Path project = Files.createDirectory(temporary.resolve("safe-project"));
         Path sourceFile = project.resolve("repository.js");

@@ -16,7 +16,8 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
     private static final Set<String> SQL_SINKS = Set.of(
             "executequery", "execute", "createnativequery", "mysqli_query",
             "executereader", "exec", "executesql", "query", "raw",
-            "queryrow", "querycontext");
+            "queryrow", "querycontext", "whereraw", "havingraw",
+            "orderbyraw", "$queryrawunsafe", "$executerawunsafe");
     private static final Set<String> CALL_NODES = Set.of(
             "call", "call_expression", "function_call_expression",
             "method_call_expression", "method_invocation", "invocation_expression");
@@ -47,6 +48,7 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
 
     private enum VariableState {
         TAINTED,
+        SANITIZED,
         SQL,
         UNSAFE_SQL
     }
@@ -62,6 +64,7 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
         private final Scope parent;
         private final Map<String, List<Assignment>> assignments = new LinkedHashMap<>();
         private final Set<String> tainted = new LinkedHashSet<>();
+        private final Set<String> sanitized = new LinkedHashSet<>();
         private final Set<String> sqlValues = new LinkedHashSet<>();
         private final Set<String> unsafeSql = new LinkedHashSet<>();
 
@@ -271,11 +274,28 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
             for (Scope scope : scopes) {
                 for (Map.Entry<String, List<Assignment>> entry : scope.assignments.entrySet()) {
                     String name = entry.getKey();
+                    boolean sanitizedAssignments = !entry.getValue().isEmpty()
+                            && entry.getValue().stream().allMatch(assignment ->
+                            isSanitizedAllowlistExpression(assignment.taintExpression(),
+                                    scope, source, language)
+                                    || containsVariableState(assignment.taintExpression(),
+                                    scope, VariableState.SANITIZED, source));
+                    if (sanitizedAssignments && scope.sanitized.add(name)) {
+                        changed = true;
+                    } else if (!sanitizedAssignments && scope.sanitized.remove(name)) {
+                        changed = true;
+                    }
                     for (Assignment assignment : entry.getValue()) {
                         TSNode taintValue = assignment.taintExpression();
-                        if ((containsUntrustedSource(taintValue, source, language)
+                        if (!scope.sanitized.contains(name)
+                                && (containsUntrustedSource(taintValue, source, language)
                                 || containsVariableState(taintValue, scope, VariableState.TAINTED, source))
                                 && scope.tainted.add(name)) {
+                            changed = true;
+                        }
+                        if (!scope.sanitized.contains(name)
+                                && containsVariableState(taintValue, scope, VariableState.SANITIZED, source)
+                                && scope.sanitized.add(name)) {
                             changed = true;
                         }
 
@@ -288,6 +308,7 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
                                 && (isDynamicSqlConstruction(sqlValue, scope, source, language)
                                 || containsVariableState(sqlValue, scope, VariableState.TAINTED, source)
                                 || containsVariableState(sqlValue, scope, VariableState.UNSAFE_SQL, source))
+                                && !hasOnlySanitizedRuntimeValues(sqlValue, scope, source, language)
                                 && scope.unsafeSql.add(name)) {
                             changed = true;
                         }
@@ -453,7 +474,8 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
         if (type.equals("augmented_assignment_expression")
                 && isConcatenationOperator(operatorText, language)) {
             TSNode right = childByField(node, "right");
-            if (isSqlExpression(node, scope, source) && hasRuntimeExpression(right)) {
+            if (isSqlExpression(node, scope, source)
+                    && hasUnsafeRuntimeExpression(right, scope, source, language)) {
                 return true;
             }
         }
@@ -463,8 +485,22 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
             TSNode right = childByField(node, "right");
             if (isConcatenationOperator(operatorText, language)
                     && isSqlExpression(node, scope, source)
-                    && (hasRuntimeExpression(left) || hasRuntimeExpression(right))) {
+                    && (hasUnsafeRuntimeExpression(left, scope, source, language)
+                    || hasUnsafeRuntimeExpression(right, scope, source, language))) {
                 return true;
+            }
+        }
+
+        if (isCallNode(type) && (language == SupportedLanguage.JAVASCRIPT
+                || language == SupportedLanguage.TYPESCRIPT)) {
+            if ("concat".equals(calleeName(node, source))) {
+                TSNode receiver = callReceiver(node);
+                TSNode arguments = argumentsNode(node);
+                if (receiver != null && isSqlExpression(receiver, scope, source)
+                        && arguments != null
+                        && hasUnsafeRuntimeExpression(arguments, scope, source, language)) {
+                    return true;
+                }
             }
         }
 
@@ -529,6 +565,18 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
 
     private boolean isCallNode(String type) {
         return CALL_NODES.contains(type.toLowerCase(Locale.ROOT));
+    }
+
+    private TSNode callReceiver(TSNode call) {
+        TSNode callee = childByField(call, "function", "name", "method", "target");
+        if (callee == null) {
+            return null;
+        }
+        TSNode receiver = childByField(callee, "object", "receiver");
+        if (receiver != null) {
+            return receiver;
+        }
+        return callee.getNamedChildCount() > 0 ? callee.getNamedChild(0) : null;
     }
 
     private boolean isStringNode(String type) {
@@ -602,7 +650,15 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
 
     private boolean containsUntrustedSource(TSNode node, String source,
                                            SupportedLanguage language) {
+        return hasUntrustedSourceOutsideAllowlist(node, source, language, null);
+    }
+
+    private boolean hasUntrustedSourceOutsideAllowlist(TSNode node, String source,
+                                                       SupportedLanguage language, Scope scope) {
         if (node.isNull()) {
+            return false;
+        }
+        if (scope != null && isAllowlistedLookup(node, scope, source, language)) {
             return false;
         }
         String type = node.getType().toLowerCase(Locale.ROOT);
@@ -612,23 +668,148 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
 
         String text = substring(source, node.getStartByte(), node.getEndByte());
         String lower = text.toLowerCase(Locale.ROOT);
-        if (language == SupportedLanguage.PHP && type.equals("variable_name")
-                && PHP_USER_SOURCE.matcher(text).find()) {
+        if (isUntrustedSourceNode(node, lower, text, language, source)) {
             return true;
         }
-        if ((type.equals("member_expression") || type.equals("member_access_expression")
-                || type.equals("attribute") || type.equals("selector_expression")
-                || isCallNode(type))
-                && sourceExpressionIsUntrusted(node, lower, language, source)) {
-            return true;
-        }
-
         for (int i = 0; i < node.getNamedChildCount(); i++) {
-            if (containsUntrustedSource(node.getNamedChild(i), source, language)) {
+            if (hasUntrustedSourceOutsideAllowlist(node.getNamedChild(i), source, language, scope)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private boolean isUntrustedSourceNode(TSNode node, String lower, String text,
+                                          SupportedLanguage language, String source) {
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if (language == SupportedLanguage.PHP && type.equals("variable_name")
+                && PHP_USER_SOURCE.matcher(text).find()) {
+            return true;
+        }
+        return (type.equals("member_expression") || type.equals("member_access_expression")
+                || type.equals("attribute") || type.equals("selector_expression")
+                || isCallNode(type))
+                && sourceExpressionIsUntrusted(node, lower, language, source);
+    }
+
+    private boolean isSanitizedAllowlistExpression(TSNode node, Scope scope, String source,
+                                                   SupportedLanguage language) {
+        return containsAllowlistedLookup(node, scope, source, language)
+                && !hasUntrustedSourceOutsideAllowlist(node, source, language, scope);
+    }
+
+    private boolean containsAllowlistedLookup(TSNode node, Scope scope, String source,
+                                              SupportedLanguage language) {
+        if (node.isNull()) {
+            return false;
+        }
+        if (isAllowlistedLookup(node, scope, source, language)) {
+            return true;
+        }
+        for (int i = 0; i < node.getNamedChildCount(); i++) {
+            if (containsAllowlistedLookup(node.getNamedChild(i), scope, source, language)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isAllowlistedLookup(TSNode node, Scope scope, String source,
+                                        SupportedLanguage language) {
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if ((language != SupportedLanguage.JAVASCRIPT && language != SupportedLanguage.TYPESCRIPT)
+                || !type.equals("subscript_expression")) {
+            return false;
+        }
+        TSNode object = childByField(node, "object");
+        TSNode index = childByField(node, "index", "subscript");
+        if (object == null || index == null) {
+            if (node.getNamedChildCount() < 2) {
+                return false;
+            }
+            object = node.getNamedChild(0);
+            index = node.getNamedChild(1);
+        }
+        String objectName = variableName(object, source);
+        return objectName != null
+                && (containsUntrustedSource(index, source, language)
+                || containsVariableState(index, scope, VariableState.TAINTED, source))
+                && isStaticObject(objectName, scope, source);
+    }
+
+    private boolean isStaticObject(String name, Scope scope, String source) {
+        for (Scope current = scope; current != null; current = current.parent) {
+            List<Assignment> assignments = current.assignments.get(name);
+            if (assignments == null) {
+                continue;
+            }
+            return !assignments.isEmpty()
+                    && assignments.stream().allMatch(assignment ->
+                    isStaticObjectLiteral(assignment.expression(), source));
+        }
+        return false;
+    }
+
+    private boolean isStaticObjectLiteral(TSNode node, String source) {
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if (!type.equals("object") && !type.equals("object_expression")) {
+            return false;
+        }
+        if (node.getNamedChildCount() == 0) {
+            return false;
+        }
+        for (int i = 0; i < node.getNamedChildCount(); i++) {
+            TSNode pair = node.getNamedChild(i);
+            String pairType = pair.getType().toLowerCase(Locale.ROOT);
+            if (!pairType.equals("pair")) {
+                return false;
+            }
+            TSNode key = childByField(pair, "key");
+            TSNode value = childByField(pair, "value");
+            if (key == null || value == null
+                    || !isStaticLiteral(key) || !isStaticLiteral(value)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean isStaticLiteral(TSNode node) {
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        return (isStringNode(type) && !isInterpolatedString(node))
+                || isLiteralNode(type) || type.equals("property_identifier");
+    }
+
+    private boolean hasUnsafeRuntimeExpression(TSNode node, Scope scope, String source,
+                                               SupportedLanguage language) {
+        if (node.isNull() || isAllowlistedLookup(node, scope, source, language)) {
+            return false;
+        }
+        String type = node.getType().toLowerCase(Locale.ROOT);
+        if (type.equals("identifier") || type.equals("variable_name")) {
+            String name = variableName(node, source);
+            return name == null || !hasState(name, scope, VariableState.SANITIZED);
+        }
+        if (isStringNode(type) && !isInterpolatedString(node) || isLiteralNode(type)) {
+            return false;
+        }
+        if (isUntrustedSourceNode(node,
+                substring(source, node.getStartByte(), node.getEndByte()).toLowerCase(Locale.ROOT),
+                substring(source, node.getStartByte(), node.getEndByte()), language, source)) {
+            return true;
+        }
+        for (int i = 0; i < node.getNamedChildCount(); i++) {
+            if (hasUnsafeRuntimeExpression(node.getNamedChild(i), scope, source, language)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasOnlySanitizedRuntimeValues(TSNode node, Scope scope, String source,
+                                                  SupportedLanguage language) {
+        return containsAllowlistedLookup(node, scope, source, language)
+                && !hasUnsafeRuntimeExpression(node, scope, source, language);
     }
 
     private boolean sourceExpressionIsUntrusted(TSNode node, String lower,
@@ -677,6 +858,7 @@ public class TreeSitterSqliAnalyzer implements SecurityEngine {
             }
             return switch (state) {
                 case TAINTED -> current.tainted.contains(name);
+                case SANITIZED -> current.sanitized.contains(name);
                 case SQL -> current.sqlValues.contains(name);
                 case UNSAFE_SQL -> current.unsafeSql.contains(name);
             };
