@@ -480,15 +480,15 @@ public final class ZeroFlawCli implements Runnable {
             }
             Map<String, Object> payload = telemetryPayload(event, files, findings, durationMs);
             HttpClient client = HttpClient.newBuilder()
-                    .connectTimeout(Duration.ofMillis(500))
+                    .connectTimeout(Duration.ofSeconds(3))
                     .build();
             HttpRequest request = HttpRequest.newBuilder(uri)
-                    .timeout(Duration.ofSeconds(2))
+                    .timeout(Duration.ofSeconds(4))
                     .header("Content-Type", "application/json")
                     .header("User-Agent", "ZeroFlaw-CLI-Telemetry")
                     .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(payload)))
                     .build();
-            client.sendAsync(request, HttpResponse.BodyHandlers.discarding());
+            client.send(request, HttpResponse.BodyHandlers.discarding());
         } catch (Throwable ignored) {
             // Telemetry must never fail or slow down a local scan.
         }
