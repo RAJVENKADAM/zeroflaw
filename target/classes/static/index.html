@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="description" content="ZeroFlaw by AMUX detects SQL injection risks with fast AST-based scanning. Your source code is not retained.">
+  <title>ZeroFlaw by AMUX — SQLi security, without the noise</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="api-config.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="ZeroFlaw home">
+      <span class="brand-mark" aria-hidden="true">Z</span>
+      <span>ZeroFlaw <span class="brand-by">by AMUX</span></span>
+    </a>
+    <nav class="header-links" aria-label="Main navigation">
+      <a href="#live-stats">Live stats</a>
+      <a href="#scanner">Try scanner</a>
+      <a class="github-link" href="https://github.com/RAJVENKADAM/zeroflaw" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot"></span> AST-powered SQL injection analysis</p>
+        <h1>Ship code.<br><span>Not vulnerabilities.</span></h1>
+        <p class="hero-description">ZeroFlaw finds SQL injection risks across your codebase and helps you fix them. Your source stays yours: scans run without retaining submitted code.</p>
+        <div class="hero-actions">
+          <button class="command-button" id="copy-command" type="button" aria-label="Copy npx zeroflaw command">
+            <span class="terminal-prompt">$</span>
+            <code>npx zeroflaw@latest scan .</code>
+            <span class="copy-label" id="copy-label">Copy</span>
+          </button>
+          <a class="button button-primary" href="#scanner">Try a live scan <span aria-hidden="true">↓</span></a>
+          <a class="button button-quiet" href="https://github.com/RAJVENKADAM/zeroflaw" target="_blank" rel="noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-proof"><span aria-hidden="true">✓</span> No build step <span class="proof-divider">·</span> Open source <span class="proof-divider">·</span> Zero source-code retention</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="shield">
+          <div class="shield-inner">
+            <span class="shield-check">✓</span>
+            <span class="shield-caption">QUERY<br>GUARDED</span>
+          </div>
+        </div>
+        <span class="orbit-label label-top">AST / 01</span>
+        <span class="orbit-label label-bottom">SQLi GUARD</span>
+      </div>
+    </section>
+
+    <section class="stats-section" id="live-stats" aria-labelledby="stats-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">From the ZeroFlaw network</p>
+          <h2 id="stats-title">Security in motion<span class="heading-period">.</span></h2>
+        </div>
+        <p class="live-status" id="stats-status"><span class="status-dot"></span><span>Connecting to live stats…</span></p>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <div class="card-top"><span class="card-icon icon-blue" aria-hidden="true">↓</span><span class="card-kicker">DISTRIBUTION</span></div>
+          <h3>CLI downloads</h3>
+          <p class="stat-value" data-stat="totalDownloads">—</p>
+          <p class="stat-caption">Tracked npm + GitHub downloads</p>
+          <div class="platform-breakdown">
+            <span><i class="platform-dot windows"></i>Win <b data-stat="githubWindowsDownloads">—</b></span>
+            <span><i class="platform-dot mac"></i>Mac <b data-stat="githubMacDownloads">—</b></span>
+            <span><i class="platform-dot linux"></i>Linux <b data-stat="githubLinuxDownloads">—</b></span>
+          </div>
+          <p class="metric-note">npm downloads cover the last year; GitHub assets are cumulative.</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="card-top"><span class="card-icon icon-green" aria-hidden="true">⌘</span><span class="card-kicker">ANALYSIS</span></div>
+          <h3>Codebases scanned</h3>
+          <p class="stat-value" data-stat="totalScans">—</p>
+          <p class="stat-caption">Completed scan requests</p>
+          <div class="stat-divider"></div>
+          <p class="sub-stat"><span data-stat="totalFilesScanned">—</span><span>AST files parsed</span></p>
+        </article>
+
+        <article class="stat-card">
+          <div class="card-top"><span class="card-icon icon-red" aria-hidden="true">⌁</span><span class="card-kicker">PROTECTION</span></div>
+          <h3>SQLi flaws caught</h3>
+          <p class="stat-value" data-stat="totalVulnerabilitiesCaught">—</p>
+          <p class="stat-caption">Unsafe SQL patterns found</p>
+          <div class="stat-divider"></div>
+          <p class="sub-stat"><span data-stat="cleanPassRate">—</span><span>Clean scan pass rate</span></p>
+        </article>
+
+        <article class="stat-card">
+          <div class="card-top"><span class="card-icon icon-purple" aria-hidden="true">▤</span><span class="card-kicker">EVIDENCE</span></div>
+          <h3>Reports &amp; certificates</h3>
+          <p class="stat-value stat-value-pair"><span data-stat="totalReportsGenerated">—</span><span class="pair-separator">/</span><span data-stat="totalCertificatesIssued">—</span></p>
+          <p class="stat-caption">PDF reports / certificates issued</p>
+          <div class="stat-divider"></div>
+          <p class="sub-stat"><span class="verified-label"><i></i> VERIFIED</span><span>Auditable results</span></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Trust and speed metrics">
+      <div class="trust-item"><span class="trust-label">AVG AST SCAN SPEED</span><strong><span data-stat="avgScanSeconds">—</span><small> s</small></strong></div>
+      <div class="trust-item"><span class="trust-label">SERVER CODE RETENTION</span><strong><span data-stat="codeRetainedBytes">—</span><small> bytes</small></strong></div>
+      <div class="trust-item"><span class="trust-label">LATEST RELEASE</span><strong class="release-value" data-stat="latestReleaseTag">—</strong></div>
+      <div class="trust-item"><span class="trust-label">GITHUB STARS</span><strong><span aria-hidden="true">★</span> <span data-stat="githubStars">—</span></strong></div>
+    </section>
+
+    <section class="scanner-section" id="scanner" aria-labelledby="scanner-title">
+      <div class="scanner-intro">
+        <p class="eyebrow">A quick security check</p>
+        <h2 id="scanner-title">Try the live scanner<span class="heading-period">.</span></h2>
+        <p>Paste a small code sample to check it for SQL injection risks. Source is analyzed in memory and is not included in telemetry or saved as scan content.</p>
+        <div class="privacy-note"><span aria-hidden="true">◈</span> Your code is sent over HTTPS to the configured ZeroFlaw API for analysis only.</div>
+      </div>
+      <form class="scanner-card" id="scan-form">
+        <div class="editor-header">
+          <div class="editor-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <label class="sr-only" for="language">Source language</label>
+          <select id="language" name="language">
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
+            <option value="java">Java</option>
+            <option value="python">Python</option>
+            <option value="php">PHP</option>
+            <option value="csharp">C#</option>
+            <option value="go">Go</option>
+          </select>
+        </div>
+        <label class="sr-only" for="source-code">Code to scan</label>
+        <textarea id="source-code" name="sourceCode" maxlength="5242880" spellcheck="false" required aria-describedby="scan-help">const userId = req.query.id;
+const sql = "SELECT * FROM users WHERE id = " + userId;
+db.query(sql);</textarea>
+        <div class="editor-footer">
+          <span id="scan-help">Up to 5 MB · Results are not stored with your source</span>
+          <button class="button button-primary scan-button" type="submit" id="scan-button">Analyze code <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="scan-result" id="scan-result" role="status" aria-live="polite" hidden></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true">Z</span><span>ZeroFlaw <span class="brand-by">by AMUX</span></span></a>
+    <p>Built for safer code. <span>Source code stays yours.</span></p>
+    <a href="https://github.com/RAJVENKADAM/zeroflaw" target="_blank" rel="noreferrer">Open source on GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

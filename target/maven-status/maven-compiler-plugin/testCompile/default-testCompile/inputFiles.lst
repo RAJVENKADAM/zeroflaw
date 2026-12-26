@@ -1,6 +1,8 @@
 E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\api\CliScanControllerTest.java
+E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\api\PublicStatsControllerTest.java
 E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\api\ScanControllerTest.java
 E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\cli\ZeroFlawCliTest.java
+E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\config\SecurityConfigTest.java
 E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\github\GitHubRepoScanTest.java
 E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\Module4Test.java
 E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\report\ai\GeminiRemediationProviderTest.java
@@ -8,3 +10,4 @@ E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\report\p
 E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\scan\ScanServiceTest.java
 E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\security\sqli\TreeSitterSqliAnalyzerTest.java
 E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\security\SupportedLanguageTest.java
+E:\My Works\Completed Products\ZeroFlaw\src\test\java\com\amux\zeroflaw\service\MetricsServiceTest.java

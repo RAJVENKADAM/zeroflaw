@@ -4,6 +4,7 @@ E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\api\CliS
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\api\DeveloperController.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\api\GitHubController.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\api\GlobalExceptionHandler.java
+E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\api\PublicStatsController.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\api\ScanController.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\auth\AdminSeed.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\auth\AuthController.java
@@ -25,6 +26,7 @@ E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\model\Se
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\model\SecurityEngineConfigRepository.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\model\Subscription.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\model\SubscriptionRepository.java
+E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\model\SystemMetrics.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\model\User.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\model\UserRepository.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\model\VulnerabilityReport.java
@@ -42,6 +44,8 @@ E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\scan\Val
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\security\EngineRegistry.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\security\RawFinding.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\security\SecurityEngine.java
+E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\security\SourcePathPolicy.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\security\sqli\TreeSitterSqliAnalyzer.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\security\SupportedLanguage.java
+E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\service\MetricsService.java
 E:\My Works\Completed Products\ZeroFlaw\src\main\java\com\amux\zeroflaw\ZeroFlawApplication.java
