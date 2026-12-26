@@ -4,6 +4,7 @@ import com.amux.zeroflaw.model.SystemMetrics;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
+import org.bson.Document;
 import org.springframework.dao.DataAccessException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +22,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
@@ -191,8 +194,34 @@ public class MetricsService {
         return value.longValue();
     }
 
+    private static final String[] NUMERIC_METRIC_FIELDS = {
+            "totalScans", "cleanScans", "totalVulnerabilitiesCaught", "totalFilesScanned",
+            "totalScanDurationMs", "totalReportsGenerated", "totalCertificatesIssued",
+            "npmDownloads", "githubWindowsDownloads", "githubMacDownloads",
+            "githubLinuxDownloads", "githubStars"
+    };
+
     private void updateMetrics(Update update) {
         update.set("lastUpdated", Instant.now());
+        // On insert, default every numeric field that this update does not already set.
+        // Without this an upserted $inc/$set would create a partial GLOBAL_STATS document
+        // whose missing primitive fields fail to map back onto the SystemMetrics record.
+        Set<String> touched = new HashSet<>();
+        Document modifier = update.getUpdateObject();
+        for (String operator : modifier.keySet()) {
+            Object clause = modifier.get(operator);
+            if (clause instanceof Document fields) {
+                touched.addAll(fields.keySet());
+            }
+        }
+        for (String field : NUMERIC_METRIC_FIELDS) {
+            if (!touched.contains(field)) {
+                update.setOnInsert(field, 0L);
+            }
+        }
+        if (!touched.contains("latestReleaseTag")) {
+            update.setOnInsert("latestReleaseTag", "");
+        }
         mongoTemplate.upsert(
                 Query.query(Criteria.where("_id").is(SystemMetrics.GLOBAL_ID)),
                 update,

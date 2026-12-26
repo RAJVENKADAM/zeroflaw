@@ -79,7 +79,13 @@ public class PublicStatsController {
         if (!event.equals("SCAN") && !event.equals("REPORT") && !event.equals("CERTIFICATE")) {
             return ResponseEntity.badRequest().build();
         }
-        metricsService.incrementStat(event);
+        if (event.equals("SCAN") && request.files() != null) {
+            metricsService.recordScan(request.files(),
+                    request.findings() != null ? request.findings() : 0L,
+                    request.durationMs() != null ? request.durationMs() : 0L);
+        } else {
+            metricsService.incrementStat(event);
+        }
         return ResponseEntity.noContent().build();
     }
 

@@ -1,6 +1,7 @@
 package com.amux.zeroflaw.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
@@ -35,6 +36,51 @@ public record SystemMetrics(
         id = (id == null || id.isBlank()) ? GLOBAL_ID : id;
         latestReleaseTag = latestReleaseTag == null ? "" : latestReleaseTag;
         lastUpdated = lastUpdated == null ? Instant.EPOCH : lastUpdated;
+    }
+
+    /**
+     * Explicit persistence creator used when Spring Data reads a document. It accepts
+     * nullable wrapper parameters so a missing/null field in a partial {@code GLOBAL_STATS}
+     * document binds to {@code null} instead of throwing {@code MappingException} for a
+     * primitive {@code long}. Each null is normalized to a zero-default.
+     */
+    @PersistenceCreator
+    public static SystemMetrics fromFields(
+            String id,
+            Long totalScans,
+            Long cleanScans,
+            Long totalVulnerabilitiesCaught,
+            Long totalFilesScanned,
+            Long totalScanDurationMs,
+            Long totalReportsGenerated,
+            Long totalCertificatesIssued,
+            Long npmDownloads,
+            Long githubWindowsDownloads,
+            Long githubMacDownloads,
+            Long githubLinuxDownloads,
+            Long githubStars,
+            String latestReleaseTag,
+            Instant lastUpdated) {
+        return new SystemMetrics(
+                id,
+                valueOrZero(totalScans),
+                valueOrZero(cleanScans),
+                valueOrZero(totalVulnerabilitiesCaught),
+                valueOrZero(totalFilesScanned),
+                valueOrZero(totalScanDurationMs),
+                valueOrZero(totalReportsGenerated),
+                valueOrZero(totalCertificatesIssued),
+                valueOrZero(npmDownloads),
+                valueOrZero(githubWindowsDownloads),
+                valueOrZero(githubMacDownloads),
+                valueOrZero(githubLinuxDownloads),
+                valueOrZero(githubStars),
+                latestReleaseTag,
+                lastUpdated);
+    }
+
+    private static long valueOrZero(Long value) {
+        return value == null ? 0L : value;
     }
 
     public static SystemMetrics empty() {

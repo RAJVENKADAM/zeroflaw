@@ -10,6 +10,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class PublicStatsControllerTest {
@@ -47,5 +48,34 @@ class PublicStatsControllerTest {
                 .getStatusCode().value()).isEqualTo(400);
 
         verify(metricsService).incrementStat("REPORT");
+    }
+
+    @Test
+    void scanTelemetryWithFilesRecordsFullScanMetrics() {
+        assertThat(controller.telemetry(
+                new PublicStatsController.TelemetryRequest("SCAN", 12L, 3L, 850L))
+                .getStatusCode().value()).isEqualTo(204);
+
+        verify(metricsService).recordScan(12L, 3L, 850L);
+        verifyNoMoreInteractions(metricsService);
+    }
+
+    @Test
+    void scanTelemetryWithFilesDefaultsMissingFindingsAndDurationToZero() {
+        assertThat(controller.telemetry(
+                new PublicStatsController.TelemetryRequest("SCAN", 5L, null, null))
+                .getStatusCode().value()).isEqualTo(204);
+
+        verify(metricsService).recordScan(5L, 0L, 0L);
+        verifyNoMoreInteractions(metricsService);
+    }
+
+    @Test
+    void scanTelemetryWithoutFilesFallsBackToIncrementOnly() {
+        assertThat(controller.telemetry(new PublicStatsController.TelemetryRequest("scan"))
+                .getStatusCode().value()).isEqualTo(204);
+
+        verify(metricsService).incrementStat("SCAN");
+        verifyNoMoreInteractions(metricsService);
     }
 }

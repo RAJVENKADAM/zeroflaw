@@ -45,6 +45,48 @@ class MetricsServiceTest {
     }
 
     @Test
+    void upsertDefaultsEveryUntouchedNumericFieldAndReleaseTagOnInsert() {
+        metricsService.recordScan(3, 1, 1200);
+
+        ArgumentCaptor<Update> update = ArgumentCaptor.forClass(Update.class);
+        verify(mongoTemplate).upsert(any(Query.class), update.capture(), eq(SystemMetrics.class));
+        Document onInsert = (Document) update.getValue().getUpdateObject().get("$setOnInsert");
+
+        // Fields touched by the $inc in this update must NOT also be setOnInsert.
+        assertThat(onInsert)
+                .doesNotContainKeys("totalScans", "totalFilesScanned",
+                        "totalVulnerabilitiesCaught", "totalScanDurationMs");
+        // Every other numeric field is defaulted so the inserted document is complete.
+        assertThat(onInsert)
+                .containsEntry("cleanScans", 0L)
+                .containsEntry("totalReportsGenerated", 0L)
+                .containsEntry("totalCertificatesIssued", 0L)
+                .containsEntry("npmDownloads", 0L)
+                .containsEntry("githubWindowsDownloads", 0L)
+                .containsEntry("githubMacDownloads", 0L)
+                .containsEntry("githubLinuxDownloads", 0L)
+                .containsEntry("githubStars", 0L)
+                .containsEntry("latestReleaseTag", "");
+    }
+
+    @Test
+    void upsertOnDeleteEventDefaultsFieldsNotIncrementedByThatEvent() {
+        metricsService.incrementStat("REPORT");
+
+        ArgumentCaptor<Update> update = ArgumentCaptor.forClass(Update.class);
+        verify(mongoTemplate).upsert(any(Query.class), update.capture(), eq(SystemMetrics.class));
+        Document onInsert = (Document) update.getValue().getUpdateObject().get("$setOnInsert");
+
+        assertThat(onInsert).doesNotContainKey("totalReportsGenerated");
+        assertThat(onInsert)
+                .containsEntry("totalScans", 0L)
+                .containsEntry("cleanScans", 0L)
+                .containsEntry("totalCertificatesIssued", 0L)
+                .containsEntry("githubStars", 0L)
+                .containsEntry("latestReleaseTag", "");
+    }
+
+    @Test
     void getMetricsDegradesToEmptyStatsWhenDocumentMappingFails() {
         // A stored document written by an older release can fail to map onto the record
         // (e.g. MissingPrimitiveField/MappingException), which is not a DataAccessException.
