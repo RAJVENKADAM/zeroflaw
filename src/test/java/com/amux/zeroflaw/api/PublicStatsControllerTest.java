@@ -19,7 +19,8 @@ class PublicStatsControllerTest {
     @Test
     void healthIsAvailableWithoutLoadingMetrics() {
         assertThat(controller.health().getStatusCode().value()).isEqualTo(200);
-        assertThat(controller.health().getBody()).containsEntry("status", "UP");
+        assertThat(controller.health().getBody()).containsEntry("status", "OK");
+        org.mockito.Mockito.verifyNoInteractions(metricsService);
     }
 
     @Test

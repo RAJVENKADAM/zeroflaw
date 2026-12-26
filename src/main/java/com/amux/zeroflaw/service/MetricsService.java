@@ -147,9 +147,14 @@ public class MetricsService {
     }
 
     public SystemMetrics getMetrics() {
-        SystemMetrics metrics = mongoTemplate.findById(
-                SystemMetrics.GLOBAL_ID, SystemMetrics.class);
-        return metrics == null ? SystemMetrics.empty() : metrics;
+        try {
+            SystemMetrics metrics = mongoTemplate.findById(
+                    SystemMetrics.GLOBAL_ID, SystemMetrics.class);
+            return metrics == null ? SystemMetrics.empty() : metrics;
+        } catch (DataAccessException exception) {
+            logger.warn("Unable to read system metrics; returning empty stats", exception);
+            return SystemMetrics.empty();
+        }
     }
 
     private long fetchNpmDownloads() throws IOException, InterruptedException {

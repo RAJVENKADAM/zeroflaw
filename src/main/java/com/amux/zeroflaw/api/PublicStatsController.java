@@ -24,9 +24,13 @@ public class PublicStatsController {
         this.metricsService = metricsService;
     }
 
+    /**
+     * Lightweight liveness probe for Render / UptimeRobot. Never touches MongoDB so a cold
+     * or unavailable database cannot take the health check down.
+     */
     @GetMapping("/health")
     public ResponseEntity<Map<String, String>> health() {
-        return ResponseEntity.ok(Map.of("status", "UP"));
+        return ResponseEntity.ok(Map.of("status", "OK"));
     }
 
     @GetMapping("/public/stats")
@@ -67,7 +71,7 @@ public class PublicStatsController {
     }
 
     @PostMapping("/public/telemetry")
-    public ResponseEntity<Void> telemetry(@RequestBody TelemetryRequest request) {
+    public ResponseEntity<Void> telemetry(@RequestBody(required = false) TelemetryRequest request) {
         if (request == null || request.event() == null) {
             return ResponseEntity.badRequest().build();
         }
@@ -79,6 +83,13 @@ public class PublicStatsController {
         return ResponseEntity.noContent().build();
     }
 
-    public record TelemetryRequest(String event) {
+    /**
+     * Anonymous, aggregate-only telemetry. Source code, file paths and repo names
+     * are never accepted here; any extra fields from the CLI body are ignored.
+     */
+    public record TelemetryRequest(String event, Long files, Long findings, Long durationMs) {
+        public TelemetryRequest(String event) {
+            this(event, null, null, null);
+        }
     }
 }

@@ -39,14 +39,18 @@ public class GuestRateLimitFilter extends OncePerRequestFilter {
                 || request.getHeader("Authorization") != null;
     }
 
+    private static final int TELEMETRY_LIMIT_PER_HOUR = 600;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain)
             throws ServletException, IOException {
         String key = sha256(request.getRemoteAddr() == null ? "unknown" : request.getRemoteAddr());
+        int limit = "/api/v1/public/telemetry".equals(request.getRequestURI())
+                ? TELEMETRY_LIMIT_PER_HOUR : 10;
         Bucket bucket = buckets.computeIfAbsent(key, ignored -> Bucket.builder()
-                .addLimit(Bandwidth.classic(10, Refill.greedy(10, Duration.ofHours(1))))
+                .addLimit(Bandwidth.classic(limit, Refill.greedy(limit, Duration.ofHours(1))))
                 .build());
         if (bucket.tryConsume(1)) {
             filterChain.doFilter(request, response);

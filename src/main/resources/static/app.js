@@ -34,13 +34,20 @@
     status.lastElementChild.textContent = message;
   }
 
+  function fetchWithTimeout(url, options, timeoutMs) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(function () { controller.abort(); }, timeoutMs || 15000);
+    return fetch(url, Object.assign({ signal: controller.signal }, options || {}))
+      .finally(function () { window.clearTimeout(timer); });
+  }
+
   async function loadStats() {
     if (isGitHubPages && !configuredBase) {
-      setStatsStatus("error", "Set ZEROFLAW_API_BASE_URL in repository variables");
+      setStatsStatus("connecting", "Connecting to live telemetry...");
       return;
     }
     try {
-      const response = await fetch(apiBase + "/api/v1/public/stats", {
+      const response = await fetchWithTimeout(apiBase + "/api/v1/public/stats", {
         headers: { "Accept": "application/json" }
       });
       if (!response.ok) throw new Error("Stats request returned HTTP " + response.status);
@@ -56,8 +63,9 @@
       });
       setStatsStatus("connected", "Live stats · updated");
     } catch (error) {
-      setStatsStatus("error", "Live stats temporarily unavailable");
-      console.error("Could not load ZeroFlaw public stats", error);
+      // Cold-start or offline backend: keep the badge calm and the page usable.
+      setStatsStatus("connecting", "Connecting to live telemetry...");
+      console.warn("Live stats temporarily unavailable", error);
     }
   }
 

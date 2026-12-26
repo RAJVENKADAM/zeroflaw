@@ -48,18 +48,26 @@ import java.util.concurrent.Callable;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-@Command(name = "zeroflaw", mixinStandardHelpOptions = true, version = "ZeroFlaw 0.1.0",
+@Command(name = "zeroflaw", mixinStandardHelpOptions = true, version = "ZeroFlaw 1.0.18",
         description = "Local-first SQL injection scanner.",
         subcommands = {ZeroFlawCli.Connect.class, ZeroFlawCli.Scan.class,
-                ZeroFlawCli.Report.class, ZeroFlawCli.Certificate.class})
+            ZeroFlawCli.Report.class, ZeroFlawCli.Certificate.class})
 public final class ZeroFlawCli implements Runnable {
+
     static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules()
             .enable(SerializationFeature.INDENT_OUTPUT);
     static final Set<String> IGNORED_DIRECTORIES = Set.of(
             ".git", "node_modules", "target", "build", "dist", ".zeroflaw");
     static final int MAX_FILE_BYTES = 1_048_576;
-    static final Pattern REPOSITORY_SLUG =
-            Pattern.compile("github\\.com[:/]([^/\\s]+/[^/\\s]+?)(?:\\.git)?/?$");
+    /**
+     * Production Render API used only for anonymous, aggregate telemetry.
+     * Override with {@code ZEROFLAW_API_URL}; set it to an empty string to
+     * disable telemetry entirely. Swap the placeholder subdomain once the
+     * Render service is named.
+     */
+    static final String DEFAULT_TELEMETRY_API_URL = "https://zeroflaw-api.onrender.com";
+    static final Pattern REPOSITORY_SLUG
+            = Pattern.compile("github\\.com[:/]([^/\\s]+/[^/\\s]+?)(?:\\.git)?/?$");
 
     @Override
     public void run() {
@@ -77,6 +85,7 @@ public final class ZeroFlawCli implements Runnable {
 
     @Command(name = "connect", description = "Link this repository to a ZeroFlaw account.")
     public static final class Connect implements Callable<Integer> {
+
         @Option(names = "--path", description = "Repository path (default: current directory).")
         private Path repositoryPath = Path.of(".");
 
@@ -139,6 +148,7 @@ public final class ZeroFlawCli implements Runnable {
 
     @Command(name = "scan", description = "Scan source files locally.")
     public static final class Scan implements Callable<Integer> {
+
         @Parameters(index = "0", arity = "0..1", description = "Project directory (default: current directory).")
         private Path targetPath = Path.of(".");
 
@@ -157,7 +167,9 @@ public final class ZeroFlawCli implements Runnable {
                 throw new IllegalArgumentException("Scan target is not a file or directory: " + targetPath);
             }
             int[] range = parseRange(lines);
-            if (range != null && file == null) throw new IllegalArgumentException("--lines requires --file");
+            if (range != null && file == null) {
+                throw new IllegalArgumentException("--lines requires --file");
+            }
 
             List<Path> files = file == null
                     ? (targetIsFile ? List.of(target) : collectFiles(projectRoot))
@@ -183,7 +195,9 @@ public final class ZeroFlawCli implements Runnable {
                 SupportedLanguage language = SupportedLanguage.fromFileName(sourceFile.getFileName().toString());
                 List<String> sourceLines = source.lines().toList();
                 for (RawFinding finding : analyzer.analyze(source, language)) {
-                    if (range != null && (finding.line() < range[0] || finding.line() > range[1])) continue;
+                    if (range != null && (finding.line() < range[0] || finding.line() > range[1])) {
+                        continue;
+                    }
                     String relativePath = sourceFile.startsWith(projectRoot)
                             ? projectRoot.relativize(sourceFile).toString().replace('\\', '/')
                             : sourceFile.getFileName().toString();
@@ -200,7 +214,9 @@ public final class ZeroFlawCli implements Runnable {
                 renderProgress(projectRoot, sourceFile, processedFiles, files.size(),
                         scanStarted, findings.size(), interactive);
             }
-            if (interactive) System.out.print("\r" + " ".repeat(110) + "\r");
+            if (interactive) {
+                System.out.print("\r" + " ".repeat(110) + "\r");
+            }
             long elapsedMillis = Duration.ofNanos(System.nanoTime() - scanStarted).toMillis();
             System.out.printf("[ZeroFlaw by AMUX] Scan complete: %d files analyzed in %.1fs.%n",
                     scannedFiles, elapsedMillis / 1000.0);
@@ -210,6 +226,7 @@ public final class ZeroFlawCli implements Runnable {
                     repo.slug(), repo.branch(), Instant.now(), scannedFiles, findings, elapsedMillis);
             ZeroFlawCli.saveScan(projectRoot, result);
             printScan(result);
+            sendAnonymousTelemetry("SCAN", scannedFiles, findings.size(), elapsedMillis);
             syncMetadata(projectRoot, result);
             return findings.isEmpty() ? 0 : 1;
         }
@@ -228,7 +245,9 @@ public final class ZeroFlawCli implements Runnable {
 
                 @Override
                 public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
-                    if (!attrs.isRegularFile()) return FileVisitResult.CONTINUE;
+                    if (!attrs.isRegularFile()) {
+                        return FileVisitResult.CONTINUE;
+                    }
                     String relative = root.relativize(path).toString().replace('\\', '/');
                     if (!SourcePathPolicy.isTestSource(relative)
                             && SupportedLanguage.fromFileName(path.getFileName().toString())
@@ -242,8 +261,10 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private static void renderProgress(Path root, Path file, int processed, int total,
-                                           long started, int findings, boolean interactive) {
-            if (!interactive && processed % 25 != 0 && processed != total) return;
+                long started, int findings, boolean interactive) {
+            if (!interactive && processed % 25 != 0 && processed != total) {
+                return;
+            }
             int percent = total == 0 ? 100 : processed * 100 / total;
             int filled = total == 0 ? 20 : processed * 20 / total;
             String bar = "[" + "#".repeat(filled) + "-".repeat(20 - filled) + "]";
@@ -269,8 +290,12 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private static String truncatePath(String path, int maxLength) {
-            if (path.length() <= maxLength) return path;
-            if (maxLength <= 3) return path.substring(path.length() - maxLength);
+            if (path.length() <= maxLength) {
+                return path;
+            }
+            if (maxLength <= 3) {
+                return path.substring(path.length() - maxLength);
+            }
             return "..." + path.substring(path.length() - maxLength + 3);
         }
 
@@ -285,18 +310,25 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private static int[] parseRange(String value) {
-            if (value == null) return null;
+            if (value == null) {
+                return null;
+            }
             Matcher matcher = Pattern.compile("^(\\d+)-(\\d+)$").matcher(value);
-            if (!matcher.matches()) throw new IllegalArgumentException("--lines must use START-END format");
+            if (!matcher.matches()) {
+                throw new IllegalArgumentException("--lines must use START-END format");
+            }
             int start = Integer.parseInt(matcher.group(1));
             int end = Integer.parseInt(matcher.group(2));
-            if (start < 1 || end < start) throw new IllegalArgumentException("Invalid line range: " + value);
+            if (start < 1 || end < start) {
+                throw new IllegalArgumentException("Invalid line range: " + value);
+            }
             return new int[]{start, end};
         }
     }
 
     @Command(name = "report", description = "Export the latest local scan report.")
     public static final class Report implements Callable<Integer> {
+
         @Option(names = "--format", defaultValue = "pdf", description = "Report format: pdf (default) or md.")
         private String format = "pdf";
 
@@ -312,19 +344,27 @@ public final class ZeroFlawCli implements Runnable {
             ScanResult result = ZeroFlawCli.loadScan(root);
             String normalized = format.toLowerCase(Locale.ROOT);
             String extension = switch (normalized) {
-                case "pdf" -> "pdf";
-                case "md" -> "md";
-                default -> throw new IllegalArgumentException("Supported report formats: pdf, md");
+                case "pdf" ->
+                    "pdf";
+                case "md" ->
+                    "md";
+                default ->
+                    throw new IllegalArgumentException("Supported report formats: pdf, md");
             };
             Path destination = output == null
                     ? root.resolve("zeroflaw-security-report." + extension) : output.toAbsolutePath();
             Files.createDirectories(destination.getParent());
             switch (normalized) {
-                case "pdf" -> writePdf(result, destination);
-                case "md" -> Files.writeString(destination, renderMarkdown(result), StandardCharsets.UTF_8);
-                default -> throw new IllegalStateException("Unreachable report format");
+                case "pdf" ->
+                    writePdf(result, destination);
+                case "md" ->
+                    Files.writeString(destination, renderMarkdown(result), StandardCharsets.UTF_8);
+                default ->
+                    throw new IllegalStateException("Unreachable report format");
             }
             System.out.println(green("Report saved: ") + destination);
+            sendAnonymousTelemetry("REPORT", result.scannedFilesCount(),
+                    result.findings().size(), result.scanDurationMillis());
             return 0;
         }
     }
@@ -332,6 +372,7 @@ public final class ZeroFlawCli implements Runnable {
     @Command(name = "certificate",
             description = "Issue a shareable certificate only for a zero-finding local scan.")
     public static final class Certificate implements Callable<Integer> {
+
         @Option(names = "--project", description = "Project directory (default: current directory).")
         private Path project = Path.of(".");
 
@@ -353,16 +394,20 @@ public final class ZeroFlawCli implements Runnable {
             }
             if (!result.findings().isEmpty()) {
                 System.out.printf("Certificate not issued: found %d SQL injection vulnerability(ies).%n"
-                                + "zeroflaw certificate requires 0 SQL injection vulnerabilities. "
-                                + "Fix all issues and re-run 'zeroflaw scan' before issuing a certificate.%n",
+                        + "zeroflaw certificate requires 0 SQL injection vulnerabilities. "
+                        + "Fix all issues and re-run 'zeroflaw scan' before issuing a certificate.%n",
                         result.findings().size());
                 return 1;
             }
             Path destination = output.isAbsolute() ? output : root.resolve(output);
             Path parent = destination.toAbsolutePath().getParent();
-            if (parent != null) Files.createDirectories(parent);
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
             Files.write(destination, CertificatePng.generate(result, sha256(result)));
             System.out.println("Certificate saved: " + destination.toAbsolutePath());
+            sendAnonymousTelemetry("CERTIFICATE", result.scannedFilesCount(),
+                    result.findings().size(), result.scanDurationMillis());
             return 0;
         }
     }
@@ -373,6 +418,56 @@ public final class ZeroFlawCli implements Runnable {
 
     static List<Path> collectSourceFiles(Path root) throws IOException {
         return Scan.collectFiles(root);
+    }
+
+    /**
+     * Anonymous telemetry payload sent after local commands finish. Only
+     * aggregate counts are included: no source code, file paths or repository
+     * identifiers.
+     */
+    static Map<String, Object> telemetryPayload(String event, long files, long findings, long durationMs) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("event", event);
+        payload.put("files", Math.max(0, files));
+        payload.put("findings", Math.max(0, findings));
+        payload.put("durationMs", Math.max(0, durationMs));
+        return payload;
+    }
+
+    /**
+     * Fire-and-forget anonymous telemetry: sends only aggregate event counts to
+     * the ZeroFlaw public API. Source code, file paths and repository names are
+     * never sent. Any network failure, slow server or offline environment is
+     * silently ignored, and the request is bounded by a strict 2-second timeout
+     * so local scans never slow down.
+     */
+    static void sendAnonymousTelemetry(String event, long files, long findings, long durationMs) {
+        try {
+            String configured = System.getenv("ZEROFLAW_API_URL");
+            String baseUrl = configured == null ? DEFAULT_TELEMETRY_API_URL : configured.trim();
+            if (baseUrl.isEmpty()) {
+                return;
+            }
+            String endpoint = baseUrl + "/api/v1/public/telemetry";
+            URI uri = URI.create(endpoint);
+            String scheme = uri.getScheme();
+            if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {
+                return;
+            }
+            Map<String, Object> payload = telemetryPayload(event, files, findings, durationMs);
+            HttpClient client = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofMillis(500))
+                    .build();
+            HttpRequest request = HttpRequest.newBuilder(uri)
+                    .timeout(Duration.ofSeconds(2))
+                    .header("Content-Type", "application/json")
+                    .header("User-Agent", "ZeroFlaw-CLI-Telemetry")
+                    .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(payload)))
+                    .build();
+            client.sendAsync(request, HttpResponse.BodyHandlers.discarding());
+        } catch (Throwable ignored) {
+            // Telemetry must never fail or slow down a local scan.
+        }
     }
 
     static void syncMetadata(Path root, ScanResult result) throws Exception {
@@ -431,7 +526,9 @@ public final class ZeroFlawCli implements Runnable {
                     EnumSet.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE));
         } catch (UnsupportedOperationException ignored) {
             AclFileAttributeView acl = Files.getFileAttributeView(userConfig, AclFileAttributeView.class);
-            if (acl == null) throw new IOException("Unable to restrict permissions on " + userConfig);
+            if (acl == null) {
+                throw new IOException("Unable to restrict permissions on " + userConfig);
+            }
             UserPrincipal owner = Files.getOwner(userConfig);
             AclEntry ownerAccess = AclEntry.newBuilder()
                     .setType(AclEntryType.ALLOW)
@@ -450,7 +547,9 @@ public final class ZeroFlawCli implements Runnable {
 
     static ScanResult loadScan(Path root) throws IOException {
         Path cache = root.resolve(".zeroflaw/last-scan.json");
-        if (!Files.isRegularFile(cache)) throw new IllegalStateException("No local scan cache. Run `zeroflaw scan` first.");
+        if (!Files.isRegularFile(cache)) {
+            throw new IllegalStateException("No local scan cache. Run `zeroflaw scan` first.");
+        }
         return JSON.readValue(cache.toFile(), ScanResult.class);
     }
 
@@ -583,7 +682,9 @@ public final class ZeroFlawCli implements Runnable {
         int objectCount = 6 + pageStreams.size() * 2;
         List<byte[]> objects = new ArrayList<>(objectCount + 1);
         objects.add(null);
-        for (int i = 0; i < objectCount; i++) objects.add(null);
+        for (int i = 0; i < objectCount; i++) {
+            objects.add(null);
+        }
         objects.set(1, ascii("<< /Type /Catalog /Pages 2 0 R >>"));
 
         StringBuilder kids = new StringBuilder("[");
@@ -680,7 +781,9 @@ public final class ZeroFlawCli implements Runnable {
             }
             while (remaining.length() > maxCharacters) {
                 int split = remaining.lastIndexOf(' ', maxCharacters);
-                if (split <= 0) split = maxCharacters;
+                if (split <= 0) {
+                    split = maxCharacters;
+                }
                 lines.add(remaining.substring(0, split));
                 remaining = remaining.substring(split).stripLeading();
             }
@@ -694,6 +797,7 @@ public final class ZeroFlawCli implements Runnable {
     }
 
     private static final class ExecutivePdfCanvas {
+
         private static final float WIDTH = 842;
         private static final float HEIGHT = 595;
         private static final String BLUE = "0.024 0.373 0.941";
@@ -779,15 +883,15 @@ public final class ZeroFlawCli implements Runnable {
             lockIcon(60, 259, BLUE);
             drawWrapped("F1", 7.5f, 79, 275, SLATE,
                     "100% local code analysis; zero code retention. Anonymized "
-                            + "finding metadata may be synced.", 48, 10, 3);
+                    + "finding metadata may be synced.", 48, 10, 3);
 
             text("F2", 10, 439, 325, INK, "SEVERITY SUMMARY");
             String[] levels = {"HIGH", "MEDIUM", "LOW", "INFO"};
             String[] colors = {RED, AMBER, BLUE, STEEL};
             for (int index = 0; index < levels.length; index++) {
                 String level = levels[index];
-                long count = result.findings().stream().filter(finding ->
-                        level.equalsIgnoreCase(finding.severity())).count();
+                long count = result.findings().stream().filter(finding
+                        -> level.equalsIgnoreCase(finding.severity())).count();
                 float x = 440 + index * 89;
                 roundRect(x, 274, 76, 25, 12, colors[index], null);
                 centered("F2", 7, x + 38, 283, WHITE, level);
@@ -810,10 +914,14 @@ public final class ZeroFlawCli implements Runnable {
             beginFindingPanel();
             String severity = valueOrNone(finding.severity()).toUpperCase(Locale.ROOT);
             String color = switch (severity) {
-                case "HIGH", "CRITICAL" -> RED;
-                case "MEDIUM" -> AMBER;
-                case "LOW" -> BLUE;
-                default -> STEEL;
+                case "HIGH", "CRITICAL" ->
+                    RED;
+                case "MEDIUM" ->
+                    AMBER;
+                case "LOW" ->
+                    BLUE;
+                default ->
+                    STEEL;
             };
             roundRect(48, y - 25, 105, 20, 10, color, null);
             text("F2", 7, 60, y - 18, WHITE, severity + " SEVERITY");
@@ -829,7 +937,7 @@ public final class ZeroFlawCli implements Runnable {
             y -= 29;
             drawParagraph("WHY IT IS UNSAFE",
                     "Untrusted input may influence SQL executed by " + pdfValue(finding.sink())
-                            + " without parameterized bindings, allowing query logic to be altered.");
+                    + " without parameterized bindings, allowing query logic to be altered.");
             drawCodeBox("EXPLOIT VECTOR", pdfValue(finding.vulnerableExpression()));
             drawCodeBox("RECOMMENDED PARAMETERIZED FIX", pdfValue(finding.parameterizedFix()));
             finishPage();
@@ -853,7 +961,7 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void drawLines(List<String> lines, String font, float size,
-                               String color, float x, float leading) {
+                String color, float x, float leading) {
             for (String line : lines) {
                 if (y < 95) {
                     finishPage();
@@ -935,7 +1043,9 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void finishPage() {
-            if (stream == null) return;
+            if (stream == null) {
+                return;
+            }
             line(30, 40, 812, 40, BORDER, 0.6f);
             text("F1", 6.5f, 30, 25, SLATE,
                     "Confidential client delivery | Automated static application security testing");
@@ -991,7 +1101,7 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void drawWrapped(String font, float size, float x, float baseline,
-                                 String color, String value, int width, float leading, int maxLines) {
+                String color, String value, int width, float leading, int maxLines) {
             List<String> lines = wrapPdfText(value, width);
             for (int index = 0; index < Math.min(maxLines, lines.size()); index++) {
                 text(font, size, x, baseline - index * leading, color, lines.get(index));
@@ -999,14 +1109,14 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void drawTextFitted(String font, float size, float x, float baseline,
-                                    String color, String value, float maxWidth) {
+                String color, String value, float maxWidth) {
             String safe = pdfText(value);
             float fitted = Math.min(size, maxWidth / Math.max(1, safe.length()) / 0.6f);
             text(font, fitted, x, baseline, color, safe);
         }
 
         private void centered(String font, float size, float x, float baseline,
-                              String color, String value) {
+                String color, String value) {
             String safe = pdfText(value);
             text(font, size, x - safe.length() * size * 0.25f, baseline, color, safe);
         }
@@ -1018,7 +1128,7 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void rectangle(float x, float y, float width, float height,
-                               String fill, String stroke) {
+                String fill, String stroke) {
             stream.append(fill).append(" rg ").append(x).append(' ').append(y).append(' ')
                     .append(width).append(' ').append(height).append(" re f\n");
             if (stroke != null) {
@@ -1028,7 +1138,7 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void roundRect(float x, float y, float width, float height, float radius,
-                               String fill, String stroke) {
+                String fill, String stroke) {
             float k = 0.5522848f * radius;
             stream.append(fill).append(" rg ")
                     .append(x + radius).append(' ').append(y).append(" m ")
@@ -1076,7 +1186,7 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void line(float x1, float y1, float x2, float y2,
-                          String color, float width) {
+                String color, float width) {
             stream.append(color).append(" RG ").append(width).append(" w ")
                     .append(x1).append(' ').append(y1).append(" m ")
                     .append(x2).append(' ').append(y2).append(" l S\n");
@@ -1084,6 +1194,7 @@ public final class ZeroFlawCli implements Runnable {
     }
 
     private static final class PdfCanvas {
+
         private static final float PAGE_WIDTH = 595;
         private static final float LEFT = 42;
         private static final float CONTENT_WIDTH = PAGE_WIDTH - LEFT * 2;
@@ -1140,20 +1251,20 @@ public final class ZeroFlawCli implements Runnable {
             centered("F1", 8, 236, GRAY, "ZeroFlaw Security Engine by AMUX");
             centered("F1", 7, 205, GRAY,
                     "Local static analysis certificate | Scan duration: "
-                            + String.format(Locale.ROOT, "%.1fs", result.scanDurationMillis() / 1000.0));
+                    + String.format(Locale.ROOT, "%.1fs", result.scanDurationMillis() / 1000.0));
             y = 250;
             finishPage();
         }
 
         private void scorecard(ScanResult result) {
             String[] labels = {"SECURITY GRADE", "FILES ANALYZED",
-                    "SQLI VULNERABILITIES", "ENGINE COVERAGE"};
+                "SQLI VULNERABILITIES", "ENGINE COVERAGE"};
             String[] values = {grade(score(result.findings().size())),
-                    Integer.toString(result.scannedFilesCount()),
-                    Integer.toString(result.findings().size()), "7-Language"};
+                Integer.toString(result.scannedFilesCount()),
+                Integer.toString(result.findings().size()), "7-Language"};
             String[] details = {score(result.findings().size()) + "/100 ("
-                    + grade(score(result.findings().size())) + ")", "Source Files",
-                    "Detected", "AST + Taint"};
+                + grade(score(result.findings().size())) + ")", "Source Files",
+                "Detected", "AST + Taint"};
             float gap = 8;
             float width = (CONTENT_WIDTH - gap * 3) / 4;
             for (int index = 0; index < labels.length; index++) {
@@ -1182,13 +1293,13 @@ public final class ZeroFlawCli implements Runnable {
                 String severity = severities[row];
                 long count = severity.equals("TOTAL") ? result.findings().size()
                         : result.findings().stream()
-                        .filter(finding -> severity.equalsIgnoreCase(finding.severity())).count();
+                                .filter(finding -> severity.equalsIgnoreCase(finding.severity())).count();
                 float bottom = top - rowHeight * (row + 2);
                 String fill = row % 2 == 0 ? WHITE : LIGHT;
                 x = LEFT;
                 String[] cells = {severity, Long.toString(count),
-                        severity.equals("TOTAL") ? (count == 0 ? "Verified clean" : "Review required")
-                                : count == 0 ? "None detected" : "Review required"};
+                    severity.equals("TOTAL") ? (count == 0 ? "Verified clean" : "Review required")
+                    : count == 0 ? "None detected" : "Review required"};
                 for (int column = 0; column < cells.length; column++) {
                     rectangle(x, bottom, widths[column], rowHeight, fill, BORDER);
                     text("F1", 8, x + 8, bottom + 9, DARK, cells[column]);
@@ -1201,10 +1312,14 @@ public final class ZeroFlawCli implements Runnable {
             startPage(true);
             String severity = valueOrNone(finding.severity()).toUpperCase(Locale.ROOT);
             String color = switch (severity) {
-                case "HIGH", "CRITICAL" -> "0.690 0.102 0.102";
-                case "MEDIUM" -> AMBER;
-                case "LOW" -> EMERALD;
-                default -> GRAY;
+                case "HIGH", "CRITICAL" ->
+                    "0.690 0.102 0.102";
+                case "MEDIUM" ->
+                    AMBER;
+                case "LOW" ->
+                    EMERALD;
+                default ->
+                    GRAY;
             };
             List<String> headerLines = wrapPdfText("[" + severity + "] FINDING " + number
                     + " | RULE: " + pdfValue(finding.ruleId())
@@ -1227,7 +1342,7 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void drawParagraph(String value, String font, float size,
-                                   String color, int maxCharacters) {
+                String color, int maxCharacters) {
             List<String> lines = wrapPdfText(value, maxCharacters);
             for (String line : lines) {
                 ensureSpace(LEADING + 3);
@@ -1286,7 +1401,9 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void finishPage() {
-            if (stream == null) return;
+            if (stream == null) {
+                return;
+            }
             line(LEFT, 43, PAGE_WIDTH - LEFT, 43, BORDER);
             text("F1", 7, LEFT, 29, GRAY,
                     "ZeroFlaw by AMUX | Official Application Security Audit");
@@ -1314,14 +1431,14 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void centeredAt(String font, float size, float centerX, float baseline,
-                                String color, String value) {
+                String color, String value) {
             float estimatedWidth = pdfText(value).length() * size * 0.52f;
             text(font, size, Math.max(LEFT, centerX - estimatedWidth / 2),
                     baseline, color, value);
         }
 
         private void text(String font, float size, float x, float y,
-                          String color, String value) {
+                String color, String value) {
             stream.append("BT /").append(font).append(' ').append(size)
                     .append(" Tf ").append(color).append(" rg ")
                     .append(x).append(' ').append(y).append(" Td (")
@@ -1329,7 +1446,7 @@ public final class ZeroFlawCli implements Runnable {
         }
 
         private void rectangle(float x, float bottom, float width, float height,
-                               String fill, String stroke) {
+                String fill, String stroke) {
             stream.append(fill).append(" rg ")
                     .append(x).append(' ').append(bottom).append(' ')
                     .append(width).append(' ').append(height).append(" re f\n");
@@ -1349,27 +1466,34 @@ public final class ZeroFlawCli implements Runnable {
 
     static String fixFor(SupportedLanguage language) {
         return switch (language) {
-            case JAVA -> """
+            case JAVA ->
+                """
                     String sql = "SELECT * FROM table_name WHERE id = ?";
                     PreparedStatement statement = connection.prepareStatement(sql);
                     statement.setObject(1, id);""";
-            case PYTHON -> """
+            case PYTHON ->
+                """
                     cursor.execute(
                         "SELECT * FROM table_name WHERE id = %s",
                         (id,)
                     )""";
-            case JAVASCRIPT, TYPESCRIPT -> """
+            case JAVASCRIPT, TYPESCRIPT ->
+                """
                     const sql = "SELECT * FROM table_name WHERE id = ?";
                     await db.query(sql, [id]);""";
-            case PHP -> """
+            case PHP ->
+                """
                     $statement = $pdo->prepare("SELECT * FROM table_name WHERE id = :id");
                     $statement->execute(['id' => $id]);""";
-            case CSHARP -> """
+            case CSHARP ->
+                """
                     command.CommandText = "SELECT * FROM table_name WHERE id = @id";
                     command.Parameters.AddWithValue("@id", id);""";
-            case GO -> """
+            case GO ->
+                """
                     rows, err := db.Query("SELECT * FROM table_name WHERE id = $1", id)""";
-            default -> "Use a prepared statement with bound values.";
+            default ->
+                "Use a prepared statement with bound values.";
         };
     }
 
@@ -1378,11 +1502,21 @@ public final class ZeroFlawCli implements Runnable {
     }
 
     static String grade(int score) {
-        if (score >= 100) return "A+";
-        if (score >= 90) return "A";
-        if (score >= 80) return "B";
-        if (score >= 70) return "C";
-        if (score >= 60) return "D";
+        if (score >= 100) {
+            return "A+";
+        }
+        if (score >= 90) {
+            return "A";
+        }
+        if (score >= 80) {
+            return "B";
+        }
+        if (score >= 70) {
+            return "C";
+        }
+        if (score >= 60) {
+            return "D";
+        }
         return "F";
     }
 
@@ -1392,13 +1526,20 @@ public final class ZeroFlawCli implements Runnable {
 
     private static String languageFence(String language) {
         return switch (language.toUpperCase(Locale.ROOT)) {
-            case "JAVASCRIPT" -> "javascript";
-            case "TYPESCRIPT" -> "typescript";
-            case "CSHARP" -> "csharp";
-            case "PYTHON" -> "python";
-            case "PHP" -> "php";
-            case "GO" -> "go";
-            default -> "java";
+            case "JAVASCRIPT" ->
+                "javascript";
+            case "TYPESCRIPT" ->
+                "typescript";
+            case "CSHARP" ->
+                "csharp";
+            case "PYTHON" ->
+                "python";
+            case "PHP" ->
+                "php";
+            case "GO" ->
+                "go";
+            default ->
+                "java";
         };
     }
 
@@ -1425,22 +1566,35 @@ public final class ZeroFlawCli implements Runnable {
         return value instanceof Number number ? number.longValue() : fallback;
     }
 
-    private static String red(String text) { return "\u001B[31m" + text + "\u001B[0m"; }
-    private static String green(String text) { return "\u001B[32m" + text + "\u001B[0m"; }
-    private static String yellow(String text) { return "\u001B[33m" + text + "\u001B[0m"; }
-    private static String bold(String text) { return "\u001B[1m" + text + "\u001B[0m"; }
+    private static String red(String text) {
+        return "\u001B[31m" + text + "\u001B[0m";
+    }
+
+    private static String green(String text) {
+        return "\u001B[32m" + text + "\u001B[0m";
+    }
+
+    private static String yellow(String text) {
+        return "\u001B[33m" + text + "\u001B[0m";
+    }
+
+    private static String bold(String text) {
+        return "\u001B[1m" + text + "\u001B[0m";
+    }
+
     private static String box(String title) {
         return "+-- " + title + " " + "-".repeat(Math.max(1, 64 - title.length())) + "+";
     }
 
     public record Config(String apiUrl, String token, String repoName, String repoUrl,
-                         String branch, Instant connectedAt) {}
+            String branch, Instant connectedAt) {}
 
     public record ScanResult(String scanId, String repoName, String branch, Instant scannedAt,
-                             int scannedFilesCount, List<CliFinding> findings,
-                             long scanDurationMillis) {
+            int scannedFilesCount, List<CliFinding> findings,
+            long scanDurationMillis) {
+
         public ScanResult(String scanId, String repoName, String branch, Instant scannedAt,
-                         int scannedFilesCount, List<CliFinding> findings) {
+                int scannedFilesCount, List<CliFinding> findings) {
             this(scanId, repoName, branch, scannedAt, scannedFilesCount, findings, 0);
         }
 
@@ -1450,11 +1604,12 @@ public final class ZeroFlawCli implements Runnable {
     }
 
     public record CliFinding(String filePath, int lineNumber, int column, String language,
-                             String severity, String ruleId, String sink,
-                             String vulnerableExpression, String snippet,
-                             String parameterizedFix, String remediationSummary) {}
+            String severity, String ruleId, String sink,
+            String vulnerableExpression, String snippet,
+            String parameterizedFix, String remediationSummary) {}
 
     public record GitRepository(String slug, String remoteUrl, String branch) {
+
         static GitRepository detect(Path workingDirectory) throws Exception {
             GitRepository repository = inspect(workingDirectory);
             if (repository.slug() == null || repository.remoteUrl() == null) {
@@ -1466,7 +1621,9 @@ public final class ZeroFlawCli implements Runnable {
         static GitRepository inspect(Path scanPath) throws InterruptedException {
             java.io.File target = scanPath.toFile().getAbsoluteFile();
             java.io.File workingDirectory = target.isFile() ? target.getParentFile() : target;
-            if (workingDirectory == null) return new GitRepository(null, null, "unknown");
+            if (workingDirectory == null) {
+                return new GitRepository(null, null, "unknown");
+            }
             Path root = workingDirectory.toPath();
             String remote = git(root, "remote", "get-url", "origin");
             String branch = git(root, "rev-parse", "--abbrev-ref", "HEAD");
@@ -1493,7 +1650,9 @@ public final class ZeroFlawCli implements Runnable {
                     return null;
                 }
                 String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
-                if (process.exitValue() != 0) return null;
+                if (process.exitValue() != 0) {
+                    return null;
+                }
                 return output;
             } catch (IOException ignored) {
                 return null;

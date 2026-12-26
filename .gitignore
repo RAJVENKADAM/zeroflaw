@@ -1,1 +1,6 @@
 .zeroflaw/
+
+# Standalone static frontend lives in its own repository
+zero-web/
+
+target/

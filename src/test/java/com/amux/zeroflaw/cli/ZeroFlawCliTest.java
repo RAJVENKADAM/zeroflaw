@@ -283,6 +283,28 @@ class ZeroFlawCliTest {
         }
 
     @Test
+    void anonymousTelemetryPayloadOnlyContainsAggregateCounts() {
+        java.util.Map<String, Object> payload =
+                ZeroFlawCli.telemetryPayload("SCAN", 12, 3, 842);
+
+        assertThat(payload).containsOnlyKeys("event", "files", "findings", "durationMs");
+        assertThat(payload).containsEntry("event", "SCAN")
+                .containsEntry("files", 12L)
+                .containsEntry("findings", 3L)
+                .containsEntry("durationMs", 842L);
+        assertThat(ZeroFlawCli.telemetryPayload("REPORT", -1, -2, -3))
+                .containsEntry("files", 0L)
+                .containsEntry("findings", 0L)
+                .containsEntry("durationMs", 0L);
+    }
+
+    @Test
+    void telemetryNeverThrowsWhenBackendIsUnreachable() {
+        // Must be a silent no-op regardless of network state or ZEROFLAW_API_URL.
+        ZeroFlawCli.sendAnonymousTelemetry("SCAN", 1, 0, 10);
+    }
+
+    @Test
     void cliExportersContainNoDesktopOrAwtDependencies() throws Exception {
             Path cliSources = Path.of("src", "main", "java", "com", "amux", "zeroflaw", "cli");
             try (var sourceFiles = Files.list(cliSources)) {

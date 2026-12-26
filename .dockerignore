@@ -1,0 +1,12 @@
+# Keep the Docker build context small and deterministic
+target/
+.git/
+.github/
+.zeroflaw/
+zero-web/
+*.log
+*.png
+*.pdf
+docs/
+test/
+mvn-*.log
