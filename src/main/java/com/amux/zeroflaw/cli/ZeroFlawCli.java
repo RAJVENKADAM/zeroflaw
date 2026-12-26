@@ -405,6 +405,7 @@ public final class ZeroFlawCli implements Runnable {
         payload.put("branch", result.branch());
         payload.put("commitHash", GitRepository.commitHash(root));
         payload.put("scannedFilesCount", result.scannedFilesCount());
+        payload.put("scanDurationMs", result.scanDurationMillis());
         payload.put("securityScore", score(result.findings().size()));
         payload.put("findings", findings);
         HttpRequest request = HttpRequest.newBuilder(URI.create(config.apiUrl() + "/api/cli/scans"))

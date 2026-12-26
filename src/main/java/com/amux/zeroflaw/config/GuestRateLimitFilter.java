@@ -33,7 +33,8 @@ public class GuestRateLimitFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return !"POST".equalsIgnoreCase(request.getMethod())
                 || !("/api/v1/scans/validate".equals(request.getRequestURI())
-                || "/api/v1/scans/validate-repo".equals(request.getRequestURI()))
+                || "/api/v1/scans/validate-repo".equals(request.getRequestURI())
+                || "/api/v1/public/telemetry".equals(request.getRequestURI()))
                 || (isTestProfileActive() && request.getHeader("X-User-Id") != null)
                 || request.getHeader("Authorization") != null;
     }

@@ -27,9 +27,13 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**",
+                                "/api/v1/health",
+                                "/api/v1/public/**",
                                 "/api/v1/scans/validate",
                                 "/api/v1/scans/validate-repo",
                                 "/api/v1/scans/*/pdf",
+                                "/", "/index.html", "/styles.css", "/app.js",
+                                "/api-config.js", "/favicon.ico", "/.nojekyll",
                                 "/api/cli/device/code",
                                 "/api/cli/device/token").permitAll()
                         .requestMatchers("/api/cli/device/approve",
@@ -70,6 +74,14 @@ public class SecurityConfig {
         configuration.setExposedHeaders(List.of("Retry-After"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        CorsConfiguration publicConfiguration = new CorsConfiguration();
+        publicConfiguration.setAllowedOriginPatterns(List.of("*"));
+        publicConfiguration.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
+        publicConfiguration.setAllowedHeaders(List.of("Content-Type", "Authorization"));
+        publicConfiguration.setExposedHeaders(List.of("Retry-After"));
+        publicConfiguration.setAllowCredentials(false);
+        source.registerCorsConfiguration("/api/v1/public/**", publicConfiguration);
+        source.registerCorsConfiguration("/api/v1/scans/validate", publicConfiguration);
         source.registerCorsConfiguration("/api/**", configuration);
         return source;
     }

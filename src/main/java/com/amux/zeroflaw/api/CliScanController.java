@@ -1,11 +1,13 @@
 package com.amux.zeroflaw.api;
 
 import com.amux.zeroflaw.model.CliFindingMetadata;
+import com.amux.zeroflaw.model.FindingDetail;
 import com.amux.zeroflaw.model.ScanRecord;
 import com.amux.zeroflaw.model.ScanRecordRepository;
-import com.amux.zeroflaw.model.FindingDetail;
-import com.amux.zeroflaw.report.pdf.PdfReportService;
 import com.amux.zeroflaw.model.VulnerabilityReport;
+import com.amux.zeroflaw.report.pdf.PdfReportService;
+import com.amux.zeroflaw.service.MetricsService;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -13,12 +15,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.time.Instant;
 import java.util.List;
@@ -31,6 +33,7 @@ public class CliScanController {
             "Use parameterized SQL with bound values.";
     private final ScanRecordRepository scans;
     private final PdfReportService pdfReports;
+    private final MetricsService metricsService;
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record FindingPayload(
@@ -52,13 +55,21 @@ public class CliScanController {
             @NotNull @Pattern(regexp = "(|[a-fA-F0-9]{40}|[a-fA-F0-9]{64})")
             String commitHash,
             @Min(0) @Max(100_000) int scannedFilesCount,
+            @Min(0) @Max(86_400_000) long scanDurationMs,
             @Min(0) @Max(100) int securityScore,
             @NotNull @Size(max = 1000) List<@Valid FindingPayload> findings
     ) {}
 
     public CliScanController(ScanRecordRepository scans, PdfReportService pdfReports) {
+        this(scans, pdfReports, null);
+    }
+
+    @Autowired
+    public CliScanController(ScanRecordRepository scans, PdfReportService pdfReports,
+                             MetricsService metricsService) {
         this.scans = scans;
         this.pdfReports = pdfReports;
+        this.metricsService = metricsService;
     }
 
     @PostMapping("/scans")
@@ -81,6 +92,10 @@ public class CliScanController {
                 request.scannedFilesCount(), vulnerableFiles, request.commitHash(),
                 request.securityScore(), findings);
         scans.save(record);
+        if (metricsService != null) {
+            metricsService.recordScan(request.scannedFilesCount(), findings.size(),
+                    request.scanDurationMs());
+        }
         return new ScanAccepted(scanId, record.createdAt());
     }
 
@@ -103,6 +118,9 @@ public class CliScanController {
                 "CLI metadata-only audit for " + record.repoFullName() + " at " + record.repoBranch(),
                 details, "metadata-only", record.createdAt(), record.repoFullName(), record.filesScanned());
         byte[] pdf = pdfReports.generateCli(scanId, record, report);
+        if (metricsService != null) {
+            metricsService.incrementStat("REPORT");
+        }
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"ZeroFlaw-CLI-Audit-" + scanId + ".pdf\"")

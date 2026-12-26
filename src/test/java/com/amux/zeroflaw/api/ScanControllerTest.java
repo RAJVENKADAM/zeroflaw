@@ -1,10 +1,11 @@
 package com.amux.zeroflaw.api;
 
-import com.amux.zeroflaw.model.VulnerabilityReport;
 import com.amux.zeroflaw.model.ScanRecord;
+import com.amux.zeroflaw.model.VulnerabilityReport;
 import com.amux.zeroflaw.report.pdf.PdfReportService;
 import com.amux.zeroflaw.scan.ScanResponse;
 import com.amux.zeroflaw.scan.ScanService;
+import com.amux.zeroflaw.service.MetricsService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -16,25 +17,28 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
 class ScanControllerTest {
     private MockMvc mvc;
     private ScanService scanService;
     private PdfReportService pdfReportService;
+    private MetricsService metricsService;
 
     @BeforeEach
     void setUp() {
         scanService = mock(ScanService.class);
         pdfReportService = mock(PdfReportService.class);
+        metricsService = mock(MetricsService.class);
         mvc = MockMvcBuilders.standaloneSetup(
-                        new ScanController(scanService, pdfReportService))
+                        new ScanController(scanService, pdfReportService, metricsService))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
@@ -54,6 +58,8 @@ class ScanControllerTest {
                 .andExpect(jsonPath("$.status").value("VULNERABLE"))
                 .andExpect(jsonPath("$.reportUnlocked").value(false))
                 .andExpect(jsonPath("$.findings").isEmpty());
+
+        verify(metricsService).recordScan(eq(1L), eq(1L), anyLong());
     }
 
     @Test
@@ -112,6 +118,7 @@ class ScanControllerTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PDF))
                 .andExpect(header().string("Content-Disposition",
                         "attachment; filename=\"ZeroFlaw-Audit-scan-1.pdf\""));
+        verify(metricsService).incrementStat("REPORT");
     }
 
     @Test

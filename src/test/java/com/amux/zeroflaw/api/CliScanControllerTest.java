@@ -3,6 +3,7 @@ package com.amux.zeroflaw.api;
 import com.amux.zeroflaw.model.ScanRecord;
 import com.amux.zeroflaw.model.ScanRecordRepository;
 import com.amux.zeroflaw.report.pdf.PdfReportService;
+import com.amux.zeroflaw.service.MetricsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -23,16 +25,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CliScanControllerTest {
     private MockMvc mvc;
     private ScanRecordRepository scans;
+    private MetricsService metricsService;
     private ObjectMapper json;
 
     @BeforeEach
     void setUp() {
         scans = mock(ScanRecordRepository.class);
+        metricsService = mock(MetricsService.class);
         json = new ObjectMapper().findAndRegisterModules();
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
         mvc = MockMvcBuilders.standaloneSetup(
-                        new CliScanController(scans, mock(PdfReportService.class)))
+                        new CliScanController(scans, mock(PdfReportService.class), metricsService))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
                 .build();
@@ -47,6 +51,7 @@ class CliScanControllerTest {
                   "branch":"main",
                   "commitHash":"0123456789012345678901234567890123456789",
                   "scannedFilesCount":12,
+                  "scanDurationMs":1200,
                   "securityScore":85,
                   "sourceCode":"NEVER_STORE_THIS",
                   "findings":[{
@@ -77,6 +82,7 @@ class CliScanControllerTest {
         assertThat(stored.cliFindings()).hasSize(1);
         String persistedJson = json.writeValueAsString(stored);
         assertThat(persistedJson).doesNotContain("NEVER_STORE_THIS", "snippet", "sourceCode");
+        verify(metricsService).recordScan(12, 1, 1200);
     }
 
     @Test
