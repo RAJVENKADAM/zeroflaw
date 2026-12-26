@@ -25,7 +25,10 @@ class SecurityConfigTest {
         CorsConfiguration cors = corsFor("/api/v1/account");
 
         assertThat(cors.checkOrigin("http://localhost:5173")).isEqualTo("http://localhost:5173");
-        assertThat(cors.checkOrigin("https://amux.github.io")).isNull();
+        assertThat(cors.checkOrigin("https://amux.in")).isEqualTo("https://amux.in");
+        assertThat(cors.checkOrigin("https://" + "zeroflaw.amux.in")).isEqualTo("https://" + "zeroflaw.amux.in");
+        assertThat(cors.checkOrigin("https://" + "amux-tech.github.io")).isEqualTo("https://" + "amux-tech.github.io");
+        assertThat(cors.checkOrigin("https://evil.example.com")).isNull();
     }
 
     private CorsConfiguration corsFor(String path) {
